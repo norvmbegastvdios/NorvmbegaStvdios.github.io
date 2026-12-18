@@ -72,6 +72,8 @@
 <li>Only the 8 nearest plants shed leaves.</li>
 <li>Blown snow spreads along a wall only when the wall's collider is a Box Collider.</li>
 <li>Seen from a distance, the ground just inside a wide opening (a garage door, a shop front, up to about 1 m in) and a strip under a doorway's lintel can show the wrong amount of snow.</li>
+<li>Within about half a metre of some roof edges and doorways, the drawn snow and wetness can differ from what the reads report. Rain can be drawn reaching the ground under an open eave that the game counts as half sheltered, and snow can be drawn thinner on a doorway's threshold. The values your code reads (<code>SurfaceWater.CoverAt</code>, <code>WetnessAt</code> and the other reads that apply cover) are right; only the picture differs in that strip. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li>While snow falls, the floor inside a building can be drawn with snow where an open door or a window shows it, further in than that half metre. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
 <li>Fog is not kept out of rooms in 1.0.0: fog fills interiors as it fills the open. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>. (A player that shows no fog at all is a project setting: see <a href="setup.html#project-settings-that-matter">Fog</a>.)</li>
 </ul>
 <h2 id="weather">Weather</h2>
