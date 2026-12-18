@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading the weather from your game – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: Reading the weather from your game.">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Reading the weather from your game</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html">Almanac guide</a><a href="quick-start.html">Quick start</a><a href="setup.html">Setting up a scene</a><a href="lit-shader.html">Making surfaces take the weather</a><a href="reads-api.html" aria-current="page" style="color:var(--copper)">Reading the weather from your game</a><a href="multiplayer.html">Multiplayer (FishNet 4)</a><a href="limits.html">Known limits</a><a href="faq.html">FAQ</a></div>
+<p>This page describes Almanac 1.0.0. It lists what your scripts can read and set: the clock, the weather, the temperature, what lies on a surface, water bodies, saves and events.</p>
+<p>Everything here is in the namespace <code>Norvmbega.Almanac.World</code>.</p>
+<div class="note"><p><strong>Traps: read these first</strong></p>
+<ol>
+<li><strong>Snow depth is one value for the whole world.</strong> <code>SurfaceWater.SnowDepthAt(position)</code> returns the open ground's snow depth at every position, under a roof too. Almanac draws less snow under cover, but the depth you read does not know that. Apply your own shelter, for example from the trigger volumes your game already uses for interiors.</li>
+<li><strong>You supply the outdoor share.</strong> The surface reads take an <code>outdoorShare</code> argument: 1 in the open, 0 indoors, between for a porch. Almanac's reads do not know your rooms. Take it from your own trigger volumes. It defaults to 1.</li>
+<li><strong>The water reads already apply cover; the snow does not.</strong> <code>PuddleAt</code>, <code>WetnessAt</code>, <code>OpenWaterAt</code>, <code>SharesAt</code> and <code>SlushSkinAt</code> multiply by <code>SurfaceWater.CoverAt(position)</code>, so a place under a roof or a crown in leaf reads no standing water. For snow and slush, your <code>outdoorShare</code> is the only shelter applied.</li>
+<li><strong>The state name flips halfway through a change.</strong> <code>Conditions.Weather</code> (and so <code>HasRain</code>, <code>IsStormy</code> and the rest) switches to the new state halfway through a transition, while the values (<code>RainIntensity</code>, <code>CloudCover</code>, <code>FogThickness</code>, <code>WindStrength</code>) blend smoothly. Branch on the values, not on the state, when it matters mid-change.</li>
+<li><strong>Snow patches match the picture except at their very edges,</strong> where a read and the screen can disagree by a hair (rounding between the CPU and the GPU). Water, puddles and ice agree exactly.</li>
+<li><strong>Outside Play mode the reads return their resting values.</strong> The surface reads return 0, and the clock and weather are not running. Read in Play mode.</li>
+<li><strong><code>CoverAt</code> casts rays.</strong> So do the water reads that use it. Read a few points a frame (a character's feet), not every object in the scene, and cache when you can.</li>
+</ol></div>
+<h2 id="the-supported-api">The supported API</h2>
+<p>The <strong>supported API</strong> is the types and members on this page, plus the components' Inspector fields. Almanac follows semantic versioning for it: a 1.x update adds and fixes, and never breaks these. Everything else that is public in the package is internal and may change in a minor release.</p>
+<p>Interfaces you implement (<code>IWorldClock</code>, <code>IWeatherSource</code> and the optional ones) gain members only in a major version; new abilities come as new optional interfaces.</p>
+<h2 id="the-clock">The clock</h2>
+<p>The clock is the <strong>Offline World Clock</strong> component (or <strong>World Clock</strong> in multiplayer). Keep a reference to it in your script.</p>
+<table>
+<thead><tr><th>Member</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>Hours</code></td><td><code>float</code></td><td>The hour of the day now, 0 to 24</td></tr>
+<tr><td><code>Day</code></td><td><code>int</code></td><td>The day number, from 0</td></tr>
+<tr><td><code>TotalHours</code></td><td><code>double</code></td><td>Game hours since day 0</td></tr>
+<tr><td><code>IsRunning</code></td><td><code>bool</code></td><td>Whether the clock is running</td></tr>
+<tr><td><code>SecondsPerHour</code></td><td><code>float</code></td><td>Real seconds per game hour now</td></tr>
+<tr><td><code>ServerSetHours(hours)</code></td><td>method</td><td>Set the hour of the day</td></tr>
+<tr><td><code>ServerSetDay(day)</code></td><td>method</td><td>Set the day</td></tr>
+<tr><td><code>ServerSetTime(day, hours)</code></td><td>method</td><td>Set both</td></tr>
+<tr><td><code>HoursSkipped</code></td><td><code>event Action&lt;float&gt;</code></td><td>Raised when the clock is set ahead, with the game hours skipped</td></tr>
+<tr><td><code>Paused</code></td><td><code>bool</code></td><td>Offline clock only: pauses all offline Almanac time (below)</td></tr>
+</tbody></table>
+<p>If the Weather Settings' <strong>Skip Adds Build Up</strong> is on (off by default), setting the clock ahead by up to 12 hours adds the snow and slush those hours would have laid or melted.</p>
+<p><strong>Pausing.</strong> Set <code>OfflineWorldClock.Paused</code> (or the static <code>OfflineWeatherTicks.Paused</code>, the same switch) to true with your game's pause. One pause holds all offline Almanac time: the hour, the weather's schedule and change, the build-up and the seasons. Set it back to false and they go on from where they stopped, with no jump. The falling rain and snow run on game time, so set <code>Time.timeScale</code> to 0 as well to stop them.</p>
+<h2 id="the-weather">The weather</h2>
+<p>The weather is the <strong>Offline Weather System</strong> component (or <strong>Weather System</strong> in multiplayer).</p>
+<table>
+<thead><tr><th>Member</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>Current</code></td><td><code>WeatherState</code></td><td>The state being changed to (or held)</td></tr>
+<tr><td><code>Previous</code></td><td><code>WeatherState</code></td><td>The state being changed from</td></tr>
+<tr><td><code>Conditions</code></td><td><code>WeatherConditions</code></td><td>The blended conditions now (below)</td></tr>
+<tr><td><code>Blend</code></td><td><code>float</code></td><td>How far through the change, 0 to 1</td></tr>
+<tr><td><code>Settings</code></td><td><code>WeatherSettings</code></td><td>The settings asset in use</td></tr>
+<tr><td><code>Changed</code></td><td><code>event Action</code></td><td>Raised when a change begins or a save is loaded</td></tr>
+<tr><td><code>BuildUpChanged</code></td><td><code>event Action</code></td><td>Raised when what lies on the ground is set</td></tr>
+<tr><td><code>AutoChange</code></td><td><code>bool</code></td><td>On (the default): the weather changes by itself when each state's time is up. Off: it stays as it is until your code sets it</td></tr>
+</tbody></table>
+<p><code>WeatherConditions</code> holds <code>CloudCover</code>, <code>FogThickness</code>, <code>RainIntensity</code> and <code>WindStrength</code> (each 0 to 1), <code>TemperatureOffset</code> (°C, added to the season's temperature) and <code>Weather</code> (the state, with trap 4 above).</p>
+<p><code>WeatherState</code> is one of eight states: a sky (<code>SkyCondition.Sunny</code> or <code>Overcast</code>) with an air (<code>AirCondition.Clear</code>, <code>Foggy</code>, <code>Rainy</code> or <code>FoggyRainy</code>). Overcast with fog and rain is "Stormy". What falls, rain, sleet or snow, depends on the temperature.</p>
+<p><strong>Setting the weather:</strong></p>
+<table>
+<thead><tr><th>Method</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>ServerSetWeather(state)</code></td><td>Change to a state at a strength rolled from the settings, over the settings' time for that change</td></tr>
+<tr><td><code>ServerSetWeather(state, transitionHours, holdHours)</code></td><td>Change to a state at its typical strength over the game hours given, then hold it</td></tr>
+<tr><td><code>ServerSetConditions(conditions, transitionHours, holdHours)</code></td><td>Change to exact conditions. A negative <code>holdHours</code> lets the settings pick the hold</td></tr>
+<tr><td><code>ServerSetBuildUp(snowDepth, sleetDepth)</code></td><td>Set the snow's and the slush's depth now, in metres</td></tr>
+<tr><td><code>ServerSetWater(wetness, puddleLevel, ice)</code></td><td>Set the wetness, the puddles' level and the ice now, each 0 to 1</td></tr>
+<tr><td><code>ServerSetTimeOfYear(year, skip)</code></td><td>Move the time of year (0 to 1). With <code>skip</code>, the build-up over the move is added</td></tr>
+</tbody></table>
+<p>A hold is clamped to the longest the clock can count. Pass <code>float.MaxValue</code> as <code>holdHours</code> to hold a state for as long as possible; to hold it for good, turn <code>AutoChange</code> off.</p>
+<p><strong>The year's start in Play.</strong> <code>Season.YearStartNow(cycle)</code> returns the year's start that is in force now (0 to 1), and <code>Season.SetYearStartNow(cycle, value)</code> sets it. Setting the time of year changes this run-time value. The Season Cycle asset itself is not changed in Play mode.</p>
+<p>In multiplayer, the <code>Server…</code> methods work on the host only. Clients follow.</p>
+<h2 id="the-view">The view</h2>
+<p><code>WeatherVisuals.PlayerCamera</code> (static, get and set): the camera the weather follows. Left unset, Almanac uses <strong>Weather Visuals › Player Camera</strong>, then the last game camera drawn to the screen, then the camera tagged MainCamera. See <a href="setup.html#project-settings-that-matter">Setting up a scene</a>.</p>
+<h2 id="temperature-and-what-falls">Temperature and what falls</h2>
+<table>
+<thead><tr><th>Member</th><th>Type</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>Temperature.Now</code></td><td><code>float</code></td><td>The air temperature now, °C, with the day and night swing</td></tr>
+<tr><td><code>Temperature.Mean</code></td><td><code>float</code></td><td>The weather's mean temperature, °C, without the swing</td></tr>
+<tr><td><code>Temperature.AtHeight(y)</code></td><td><code>float</code></td><td>The temperature at world height <code>y</code>, °C, with the lapse by altitude</td></tr>
+<tr><td><code>Temperature.SharesNow(out rain, out sleet, out snow)</code></td><td>method</td><td>The shares of rain, sleet and snow in what falls now (adding up to 1)</td></tr>
+<tr><td><code>Precipitation.Intensity</code></td><td><code>float</code></td><td>How hard it falls now, 0 to 1</td></tr>
+<tr><td><code>Precipitation.FallsNow(out rainfall, out sleetfall, out snowfall)</code></td><td>method</td><td>How hard rain, sleet and snow each fall now, 0 to 1</td></tr>
+<tr><td><code>BuildUp.SnowDepth</code></td><td><code>float</code></td><td>The snow's depth on open ground now, metres</td></tr>
+<tr><td><code>SurfaceWater.SlipperinessNow</code></td><td><code>float</code></td><td>How slippery open ground is now, 0 to 1</td></tr>
+</tbody></table>
+<h2 id="a-surface-at-a-point">A surface at a point</h2>
+<p>Each takes a world <code>position</code>, the surface's <code>normal</code> there, and an optional <code>outdoorShare</code> (trap 2). Each returns 0 to 1.</p>
+<table>
+<thead><tr><th>Method</th><th>What it returns</th></tr></thead>
+<tbody>
+<tr><td><code>SurfaceWater.WetnessAt(position, normal, outdoorShare)</code></td><td>How wet the surface is: the film, or a puddle's band</td></tr>
+<tr><td><code>SurfaceWater.PuddleAt(position, normal, outdoorShare)</code></td><td>How much puddle water lies there</td></tr>
+<tr><td><code>SurfaceWater.OpenWaterAt(position, normal, outdoorShare)</code></td><td>Open water: the puddle not frozen and not under slush or snow</td></tr>
+<tr><td><code>SurfaceWater.SlushSkinAt(position, normal, outdoorShare)</code></td><td>Slush skin floating on the puddle</td></tr>
+<tr><td><code>SurfaceWater.SlipperinessAt(position, normal, outdoorShare)</code></td><td>How slippery it is, from its own wetness, puddle, ice, slush and snow</td></tr>
+<tr><td><code>SurfaceWater.SharesAt(position, normal, outdoorShare)</code></td><td>A <code>SurfaceShares</code> with the shares of dry ground, wet ground, open water, ice, slush and snow there (<code>Ground</code>, <code>Wet</code>, <code>Water</code>, <code>Ice</code>, <code>Slush</code>, <code>Snow</code>), as drawn</td></tr>
+<tr><td><code>SurfaceWater.CoverAt(position)</code></td><td>How much of the open's water reaches this place: 1 in the open, 0 under a roof (trap 3)</td></tr>
+<tr><td><code>SurfaceWater.SnowDepthAt(position)</code></td><td>Snow depth, metres (trap 1)</td></tr>
+</tbody></table>
+<p><strong>Example: a footstep surface and a slip.</strong></p>
+<pre><code class="language-csharp">using Norvmbega.Almanac.World;
+using UnityEngine;
+
+public class FootSurface : MonoBehaviour
+{
+    // 1 outdoors, 0 indoors: set it from your own interior triggers.
+    public float OutdoorShare = 1f;
+
+    public float Slip { get; private set; }
+    public bool InPuddle { get; private set; }
+
+    private void Update()
+    {
+        if (!Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.5f))
+            return;
+        Slip = SurfaceWater.SlipperinessAt(hit.point, hit.normal, OutdoorShare);
+        InPuddle = SurfaceWater.OpenWaterAt(hit.point, hit.normal, OutdoorShare) &gt; 0.5f;
+    }
+}</code></pre>
+<h2 id="water-bodies">Water bodies</h2>
+<table>
+<thead><tr><th>Method</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>WaterBody.DepthAt(position)</code></td><td>The depth of standing water at a place, metres: the deepest of the water bodies there; 0 on dry land</td></tr>
+</tbody></table>
+<p>For a sea, low ground behind a rise reads water only while the tide stands over the rise, unless the Water Body's <strong>Hollows Keep Water</strong> is on.</p>
+<h2 id="writing-your-own-clock-or-weather-source">Writing your own clock or weather source</h2>
+<p>Almanac's offline and FishNet pairs are two sources of the time and the weather. You can write your own, for example to drive the weather from your game's own netcode or story:</p>
+<ul>
+<li><strong>A clock</strong> implements <code>IWorldClock</code>. It may also implement <code>IWorldClockSets</code> (when it was last set, so skips are told from corrections), <code>IWorldClockDay</code> (the day, for the seasons) and <code>IWorldClockPace</code> (its usual speed).</li>
+<li><strong>A weather source</strong> implements <code>IWeatherSource</code>.</li>
+<li>Register each with <code>WeatherWorld.Register</code> when it starts and <code>WeatherWorld.Unregister</code> when it stops.</li>
+<li><strong>Call <code>Season.Tick()</code> once a frame</strong> from your clock. The offline and FishNet clocks do this; without it, <code>SeasonCycle.SeasonChanged</code> is never raised.</li>
+<li><strong>From your weather source, call <code>WeatherWorld.PrepareLocalEffects(settings)</code></strong> once as the weather starts, on the machine that runs it, and <strong><code>WeatherWorld.UpdateLocalEffects(settings, running)</code></strong> once a frame on every machine. In 1.0.0 these do nothing; call them anyway so your source works with later versions.</li>
+</ul>
+<p><code>OfflineWorldClock</code> and <code>OfflineWeatherSystem</code> are the models to follow. A typed weather-changed event, and day and sunrise events, are planned for a later version.</p>
+<h2 id="saving-and-loading">Saving and loading</h2>
+<table>
+<thead><tr><th>Member</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>SaveState()</code></td><td>Returns a <code>WorldSaveState</code>: the day and hour, the weather and its next change, the season, and what lies on the ground</td></tr>
+<tr><td><code>ServerLoadState(state)</code></td><td>Resumes from a saved state. Returns false, changing nothing, before the weather has started or for an empty state</td></tr>
+</tbody></table>
+<p>Both are on the weather component. <code>WorldSaveState</code> has plain public fields, so <code>JsonUtility</code> can write it. Saves made with 1.0.0 load in every 1.x.</p>
+<h2 id="events">Events</h2>
+<table>
+<thead><tr><th>Event</th><th>Raised</th></tr></thead>
+<tbody>
+<tr><td>Weather <code>Changed</code></td><td>A weather change begins, or a save is loaded</td></tr>
+<tr><td>Weather <code>BuildUpChanged</code></td><td>What lies on the ground is set from code or a save</td></tr>
+<tr><td>Clock <code>HoursSkipped</code></td><td>The clock is set ahead</td></tr>
+<tr><td><code>SeasonCycle.SeasonChanged</code></td><td>The season changes, with the season before and after (indices). Static</td></tr>
+<tr><td>Warm-up <code>Done</code></td><td>The shader warm-up has finished</td></tr>
+</tbody></table>
+<p>The events are raised on every machine, host and clients alike.</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

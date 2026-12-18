@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: FAQ.">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>FAQ</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html">Almanac guide</a><a href="quick-start.html">Quick start</a><a href="setup.html">Setting up a scene</a><a href="lit-shader.html">Making surfaces take the weather</a><a href="reads-api.html">Reading the weather from your game</a><a href="multiplayer.html">Multiplayer (FishNet 4)</a><a href="limits.html">Known limits</a><a href="faq.html" aria-current="page" style="color:var(--copper)">FAQ</a></div>
+<p>This page describes Almanac 1.0.0.</p>
+<h3 id="1-nothing-snows-on-my-objects-why">1. Nothing snows on my objects. Why?</h3>
+<p>Their shader does not take the cover. Convert URP Lit and Simple Lit materials with <strong>Tools › Almanac › Convert Selected Materials to Almanac Lit</strong>, add the Weather Cover node to your Shader Graphs, or include Almanac's HLSL in your own shaders. Transparent materials, Unity Terrain and third-party shaders stay bare in 1.0.0. See <a href="lit-shader.html">Making surfaces take the weather</a>.</p>
+<h3 id="2-my-unity-terrain-stays-green-in-a-blizzard">2. My Unity Terrain stays green in a blizzard.</h3>
+<p>Terrain does not take the cover in 1.0.0; it is on the <a href="../../almanac/roadmap.html">roadmap</a>. Meanwhile, use mesh ground with Almanac's lit shader.</p>
+<h3 id="3-my-scene-went-dark-after-converting-its-materials">3. My scene went dark after converting its materials.</h3>
+<p>Almanac's lit shader does not read lightmaps or Adaptive Probe Volumes, so converted objects in a baked scene are lit by light probes and the sky only. <strong>Edit › Undo</strong> reverts a conversion; later, set the materials back to Universal Render Pipeline/Lit, which keeps their values. Lightmap support is on the <a href="../../almanac/roadmap.html">roadmap</a>.</p>
+<h3 id="4-my-shadows-changed-while-playing">4. My shadows changed while playing.</h3>
+<p>Sun Moon Rig adjusts your URP asset's shadow settings in dull light and puts them back when Play ends. Set <strong>Sun Moon Rig › Shadow Budget › Mode</strong> to <strong>Scale within your URP asset</strong> to keep within your own settings, or to <strong>Off</strong> to leave your URP asset alone. A rig copied from the demo, or added by a script at run time, starts with Almanac's own shadow table.</p>
+<h3 id="5-rain-falls-inside-my-building">5. Rain falls inside my building.</h3>
+<p>Shelter comes from colliders. Give the roof a collider. Seen from a distance, a little snow can show just inside a wide opening such as a garage door; that is a known limit. The reverse can happen too: every collider that isn't a trigger counts as a roof, so a vehicle or a large invisible boundary keeps the weather off what is under it. A setting to choose the layers is on the <a href="../../almanac/roadmap.html">roadmap</a>.</p>
+<h3 id="6-the-game-stalls-for-a-moment-the-first-time-the-weather-changes">6. The game stalls for a moment the first time the weather changes.</h3>
+<p>The graphics driver is building a shader version the first time it is drawn. Add the <strong>Warm-up</strong> component, which builds them all at the scene's start behind a progress bar. See <a href="setup.html#avoiding-the-first-weather-stall">Avoiding the first-weather stall</a>. Windows Direct3D 12 players can also pause in play for up to about 1.3 seconds: a known limit, with a fix on the <a href="../../almanac/roadmap.html">roadmap</a> (see <a href="limits.html#the-main-limits">Known limits</a>). In multiplayer, a client's first warm-up can outlast FishNet's 60-second timeout: see <a href="multiplayer.html#first-launch-on-a-client">First launch on a client</a>.</p>
+<h3 id="7-my-settings-changes-do-not-stick-or-a-play-mode-change-stayed">7. My settings changes do not stick, or a Play-mode change stayed.</h3>
+<p>The package's own settings assets are read-only once installed. Create your own with <strong>Assets › Create › Almanac › World</strong> and use them in your scene. Settings assets are assets, not scene objects: a change made to one in Play mode stays after Play ends.</p>
+<h3 id="8-snow-depth-under-my-roof-reads-full">8. Snow depth under my roof reads full.</h3>
+<p><code>SurfaceWater.SnowDepthAt</code> returns the open ground's depth everywhere. Apply your own shelter, and pass each place's outdoor share to the surface reads. See the traps box in <a href="reads-api.html">Reading the weather from your game</a>.</p>
+<h3 id="9-almanacs-multiplayer-components-show-as-missing-scripts">9. Almanac's multiplayer components show as missing scripts.</h3>
+<p>Almanac's adapter needs FishNet 4.x. It is a sample: install FishNet 4 first, then import <strong>FishNet Adapter</strong> from Almanac's <strong>Samples</strong> in the Package Manager. With FishNet 5 or no FishNet, it does not compile, and its World Clock (FishNet) and Weather System (FishNet) show as missing. With another FishNet version installed, a Console warning says so when Play starts and before each build. FishNet 5 support is on the <a href="../../almanac/roadmap.html">roadmap</a>. Can I use Mirror or Netcode for GameObjects? Not in 1.0.0: both are on the roadmap too.</p>
+<h3 id="10-the-demo-looks-different-in-my-own-project">10. The demo looks different in my own project.</h3>
+<p>Almanac 1.0.0 was tuned in Gamma colour space, and most URP projects are Linear, where colours and wet ground read lighter and the demo looks paler. To see the demo as designed, set <strong>Edit › Project Settings › Player › Other Settings › Color Space</strong> to <strong>Gamma</strong> (this changes your whole project). The demo also uses its own URP asset: the Demo Level sample includes it, as <code>Settings/AlmanacDemo_RPAsset</code>. To match the demo's look, you can set it in <strong>Project Settings › Graphics</strong> and <strong>Project Settings › Quality</strong>; this is optional, and it changes how your whole project renders. A retune for Linear projects is on the <a href="../../almanac/roadmap.html">roadmap</a>.</p>
+<h3 id="11-my-build-shows-no-fog">11. My build shows no fog.</h3>
+<p>No scene in the build was saved with fog on, so Unity left fog out of the player's shaders. In one of the build's scenes, open <strong>Window › Rendering › Lighting › Environment</strong>, tick <strong>Fog</strong>, set its <strong>Mode</strong> to <strong>Exponential Squared</strong>, and save the scene. See Fog in <a href="setup.html#project-settings-that-matter">Setting up a scene</a>.</p>
+<h3 id="12-the-weather-keeps-going-when-i-pause-my-game">12. The weather keeps going when I pause my game.</h3>
+<p>Almanac's clock runs on real time, not <code>Time.timeScale</code>. Set <code>OfflineWorldClock.Paused</code> to true with your pause menu (and <code>Time.timeScale</code> to 0 for the falling rain and snow). In multiplayer the host's clock keeps running. See <a href="reads-api.html#the-clock">Reading the weather from your game</a>.</p>
+<h2 id="still-stuck">Still stuck?</h2>
+<p>Email support@norvmbega.com with your Unity, URP and Almanac versions, your render path and graphics API, the steps to reproduce, and the Console log. We usually reply within 2 business days.</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

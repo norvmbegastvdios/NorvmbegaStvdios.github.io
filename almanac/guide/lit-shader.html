@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Making surfaces take the weather – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: Making surfaces take the weather.">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Making surfaces take the weather</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html">Almanac guide</a><a href="quick-start.html">Quick start</a><a href="setup.html">Setting up a scene</a><a href="lit-shader.html" aria-current="page" style="color:var(--copper)">Making surfaces take the weather</a><a href="reads-api.html">Reading the weather from your game</a><a href="multiplayer.html">Multiplayer (FishNet 4)</a><a href="limits.html">Known limits</a><a href="faq.html">FAQ</a></div>
+<p>This page describes Almanac 1.0.0.</p>
+<p>Almanac's weather leaves snow and slush on up-facing surfaces, wets them, fills puddles on flat ground and freezes them. A surface shows this only when its shader takes the cover. There are four ways to give it one:</p>
+<ul>
+<li><strong>Almanac's lit shader</strong> (<code>Almanac/Lit</code>): a URP lit shader that takes the cover.</li>
+<li><strong>The material converter:</strong> it switches your URP Lit and Simple Lit materials to that shader in one go.</li>
+<li><strong>Two Shader Graph sub graphs</strong>, for your own graphs.</li>
+<li><strong>An HLSL include</strong>, for your own hand-written shaders.</li>
+</ul>
+<p>The lit shader is written for URP 17 (Unity 6000.6 and 6000.7). It draws in the forward path only. Almanac 1.0.0 is tested with the Forward+ renderer.</p>
+<h2 id="the-lit-shader">The lit shader</h2>
+<p><code>Almanac/Lit</code> is a PBR shader in the metallic workflow, opaque or alpha clipped. Its properties have URP Lit's names, so a material keeps its values when you switch it.</p>
+<table>
+<thead><tr><th>Property</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Colour (<code>_BaseColor</code>), Base map (<code>_BaseMap</code>)</td><td>The albedo: the map times the colour. The base map's tiling and offset apply to every map.</td></tr>
+<tr><td>Smoothness (<code>_Smoothness</code>), Metallic (<code>_Metallic</code>)</td><td>Used as they are, or with the map below.</td></tr>
+<tr><td>Metallic and smoothness map (<code>_MetallicGlossMap</code>)</td><td>R is metallic, A is smoothness (times the slider), as in URP Lit.</td></tr>
+<tr><td>Normal map (<code>_BumpMap</code>), Normal map strength (<code>_BumpScale</code>)</td><td>A tangent-space normal map.</td></tr>
+<tr><td>Occlusion map (<code>_OcclusionMap</code>), Occlusion strength</td><td>The G channel, as in URP Lit.</td></tr>
+<tr><td>Emission colour (<code>_EmissionColor</code>, HDR), Emission map</td><td>Emission shows when the colour is not black.</td></tr>
+<tr><td>Alpha clip (<code>_AlphaClip</code>), threshold (<code>_Cutoff</code>)</td><td>Cut-outs (leaves, fences): the base map's alpha times the colour's alpha.</td></tr>
+<tr><td>Render face (<code>_Cull</code>)</td><td>Back (the default), Front, or Off (both sides).</td></tr>
+<tr><td>Receive shadows, Specular highlights, Environment reflections</td><td>On by default, as in URP Lit.</td></tr>
+<tr><td>Wind sway (<code>_WindStrength</code>), Wind speed</td><td>Sways the top of the mesh in Almanac's wind. 0 means no sway.</td></tr>
+<tr><td>Puddles</td><td>On by default: puddles lie on the material's flat tops. Off keeps them off (a crate's lid); the wet film still lies.</td></tr>
+<tr><td>Foliage catch</td><td>How much snow lies on leaves (0 to 1).</td></tr>
+<tr><td>Season tint, Season group</td><td>How much the season's colour tints the material, and whether it follows the foliage's or the ground's tint.</td></tr>
+<tr><td>Snow shape</td><td>The surface lifts with the snow lying on it. For smooth, dense meshes only: a hard-edged mesh tears, so give its tops a <strong>Snow Cap</strong> component instead.</td></tr>
+<tr><td>Ground detail</td><td>A tiled close-up layer for ground, laid from above, under the weather's cover, fading with distance.</td></tr>
+</tbody></table>
+<p><strong>Static batching:</strong> wind sway, card foliage (with its leaf shrink) and the per-plant season tint (Season group Foliage) need each object's own position. A batched object is drawn as if it stood at the world's origin, so a batched tree bends about that point instead of its own trunk. Don't mark objects with those materials as Batching Static; Almanac warns once in Play, naming them, when one is.</p>
+<ul>
+<li><strong>The inspector sets the keywords for you:</strong> a map that is set turns its option on. If a script sets a map at run time, it must also enable the keyword (<code>_NORMALMAP</code>, <code>_METALLICSPECGLOSSMAP</code>, <code>_OCCLUSIONMAP</code>, <code>_EMISSION</code>, <code>_ALPHATEST_ON</code>), as with URP Lit.</li>
+<li><strong>Snow shape from a script:</strong> call <code>SnowShape.SetLift(material, true)</code>, which sets the property and its keyword together. After changing materials in bulk, <strong>Tools › Almanac › Sync Snow Shape Keywords</strong> puts the keyword right on every material under <code>Assets/</code>. It asks first.</li>
+<li><strong>What it adds to URP's lighting:</strong>
+<ul>
+<li>the clouds' moving shadows on the sun;</li>
+<li>snow and slush on up-facing faces, in patches and in steps, with a blue shade in shadow;</li>
+<li>a wet film (darker and shinier), puddles on flat ground with the rain's rings and the wind's ripples, and ice;</li>
+<li>faces turned into a blowing wind hold less snow.</li>
+</ul></li>
+<li><strong>What the cover does to the maps:</strong> where snow, slush or a puddle lies, the normal map, metallic and emission fade out, so bumps and glow do not show through. The wet film keeps the normal map: a wet surface shows its bumps.</li>
+<li><strong>Characters:</strong> put a <strong>No Weather Cover</strong> component on a character and nothing lies on it, apart from an optional light dusting in falling snow.</li>
+</ul>
+<h3 id="builds-by-weather-state">Builds by weather state</h3>
+<p>The lit shader is compiled as <strong>seven builds</strong>: the whole program, and six smaller builds for the weather's states (dry, wet, snow, snow and slush together, slush on water, and snow on water). The weather draws the smallest build that can show what lies at the moment. The picture is the same; each build is much quicker to compile and to draw.</p>
+<ul>
+<li><strong>Weather Visuals › Lit Builds By State</strong> turns this on (the default): a longer first launch, faster frames. Off, one larger build serves every state: a much shorter first launch, slower frames. A player whose scenes all have it off is built without the per-state builds and keeps it off.</li>
+<li>The <strong>Warm-up</strong> component prepares every build at load (see <a href="setup.html#avoiding-the-first-weather-stall">Setting up a scene</a>).</li>
+<li>The builds are chosen by global keywords, <code>_ALMANAC_ALL</code>, <code>_ALMANAC_WET</code>, <code>_ALMANAC_SNOW</code>, <code>_ALMANAC_DRY</code>, <code>_ALMANAC_SLUSHWET</code> and <code>_ALMANAC_SNOWWET</code>. On Unity 6.7, do not override them to <code>dynamic_branch</code>.</li>
+</ul>
+<h3 id="passes-and-what-it-supports-from-urp">Passes and what it supports from URP</h3>
+<p>The shader has these passes: forward lit (<code>UniversalForwardOnly</code>), ShadowCaster, DepthOnly, DepthNormalsOnly, Meta and MotionVectors.</p>
+<ul>
+<li>Shadows: cascades, soft shadows, additional lights' shadows.</li>
+<li>The Forward+ light loop, light layers, light cookies and decals.</li>
+<li>SSAO, through the DepthNormals pass.</li>
+<li><strong>Motion vectors:</strong> on materials with wind sway, so TAA, STP and motion blur see the sway. A still object's motion comes from URP's own fallback, as with URP Lit.</li>
+<li><strong>Meta pass:</strong> objects add their colour and emission to baked lighting for the objects around them. They are <strong>not lit by lightmaps</strong> themselves (see below).</li>
+<li>LOD cross-fade, GPU instancing and the SRP Batcher.</li>
+<li>Fog, and light probes through the object's spherical harmonics.</li>
+</ul>
+<h3 id="what-urp-lit-has-that-this-shader-does-not">What URP Lit has that this shader does not</h3>
+<ul>
+<li><strong>Baked and global lighting:</strong> the shader does not read lightmaps, shadowmasks, Adaptive Probe Volumes or realtime GI. A converted object in a lightmapped scene is lit by light probes and the sky only. This is the largest gap.</li>
+<li><strong>The deferred path:</strong> there is no GBuffer pass. In a Deferred renderer the shader draws in the forward path. Forward and Deferred renderers are not tested in 1.0.0.</li>
+<li><strong>Lights:</strong> per-vertex additional lights (additional lights are drawn per pixel), and alpha-to-coverage.</li>
+<li><strong>Material features:</strong> transparency, the specular workflow, detail maps (other than the ground detail above), parallax (height maps), clear coat, and smoothness from the base map's alpha.</li>
+<li><strong>Reflections and lighting options:</strong> reflection-probe blending, box projection and the probe atlas; screen-space reflections and screen-space irradiance; the per-vertex and mixed SH modes.</li>
+<li><strong>URP 17.7 (Unity 6.7) additions:</strong> quadratic light falloff, pre-exposure, URP's volumetric fog, and the dynamic-lightmap keyword. These are off by default in URP, so nothing changes until you turn one on.</li>
+<li><strong>Rendering paths and tools:</strong> DOTS instancing (GPU Resident Drawer, Entities Graphics); XR single-pass instancing; the Rendering Debugger's material views.</li>
+<li><strong>A full material inspector</strong> with foldouts. The default property list is used.</li>
+</ul>
+<p><a href="limits.html">Known limits</a> and the <a href="../../almanac/roadmap.html">roadmap</a> show which of these are planned.</p>
+<h2 id="the-converter">The converter</h2>
+<ul>
+<li><strong>Tools › Almanac › Convert Selected Materials to Almanac Lit:</strong> select materials in the Project window first.</li>
+<li><strong>Tools › Almanac › Convert All Project Materials to Almanac Lit:</strong> every material (<code>.mat</code> file) under <code>Assets/</code>. It asks first, saying how many materials will change and how many transparent ones it will leave. With none to change, it says so and does nothing.</li>
+</ul>
+<p>It converts URP Lit and Simple Lit materials. It carries:</p>
+<ul>
+<li>the colour and base map (with tiling and offset), the normal map and its strength;</li>
+<li>smoothness, metallic and the metallic map;</li>
+<li>the occlusion map and its strength;</li>
+<li>emission, when it was on;</li>
+<li>alpha clip and its threshold, and the render face;</li>
+<li>the receive-shadows, specular-highlight and environment-reflection toggles.</li>
+</ul>
+<p>What it does not carry, it lists per material in the Console:</p>
+<ul>
+<li>the specular workflow, which it converts as metallic 0;</li>
+<li>Simple Lit's highlight: the same smoothness gives a different highlight in PBR;</li>
+<li>detail maps, height maps and clear coat;</li>
+<li>smoothness from the base map's alpha, and a queue offset.</li>
+</ul>
+<p>It also lists, per material, the renderers in the open scenes that draw it with a baked lightmap: Almanac/Lit does not read the bake.</p>
+<p>It leaves alone:</p>
+<ul>
+<li>transparent materials;</li>
+<li>materials on other shaders (third-party ones, Shader Graphs);</li>
+<li>materials already on Almanac's lit shader;</li>
+<li>material variants: convert the parent and the variant follows;</li>
+<li>the materials inside a model file, which are read-only: extract them first (the model's <strong>Materials</strong> tab, <strong>Extract Materials</strong>) and convert the copies;</li>
+<li>materials inside installed packages, which are read-only.</li>
+</ul>
+<p><strong>Before you convert a lightmapped scene,</strong> read the baked-lighting item above.</p>
+<p><strong>Edit › Undo</strong> puts everything back in one step. Only the materials it changed are saved. To switch a material back later, set its shader to <strong>Universal Render Pipeline/Lit</strong> again: the URP properties stay saved on each material, so it keeps its values.</p>
+<h2 id="shader-graph">Shader Graph</h2>
+<p><strong>The Weather Cover sub graph</strong> (recommended): in your graph, add the node <strong>Almanac › WeatherCover</strong>.</p>
+<ol>
+<li>Connect your base colour to its <strong>Albedo</strong> input and your smoothness to <strong>Smoothness</strong>.</li>
+<li>Connect its <strong>Albedo</strong> output to the Fragment's Base Color and its <strong>Smoothness</strong> output to Smoothness.</li>
+<li>Optional:
+<ul>
+<li>multiply its <strong>Shade</strong> output into Base Color for the snow's blue shade;</li>
+<li>use <strong>Cover</strong> (0 to 1, how much lies there) to lerp your normal map toward (0, 0, 1), and to multiply Metallic and Emission by 1 − Cover.</li>
+</ul></li>
+<li><strong>Add a Float property whose reference is exactly <code>_AlmanacCover</code></strong> (not exposed). It tells Almanac's cover check that the graph takes the cover.</li>
+</ol>
+<p>The node gives the wet film, puddles and ice with no change to your graph (Cover counts the puddles). For the rain's rings and the wind's ripples on the puddles, add <strong>Almanac › WeatherRipples</strong>:</p>
+<ul>
+<li>set the Lit target's <strong>Fragment Normal Space</strong> to <strong>World</strong> (Graph Settings);</li>
+<li>connect your normal, in world space, to its <strong>Normal</strong> input (leave it at (0, 1, 0) on a flat surface with no normal map), and its <strong>Normal</strong> output to the Fragment's Normal;</li>
+<li>it works out the puddles' mask again, so it costs about as much as another WeatherCover node.</li>
+</ul>
+<p><strong>By hand:</strong> a Custom Function node, Type File, Source <code>Packages/com.norvmbega.almanac/Runtime/Shaders/Common/WeatherCoverSG.hlsl</code>, Name <code>WeatherCoverSGLit</code>, precision Single. The header of that file lists the ports, and those of <code>WeatherRipplesSG</code>.</p>
+<ul>
+<li>The node's inputs are a Position node (Absolute World), a Normal Vector node (World), your albedo and your smoothness.</li>
+<li>Its outputs are Albedo, Smoothness, Shade and Cover.</li>
+</ul>
+<p><strong>Limits of the graph route:</strong></p>
+<ul>
+<li>URP's Lit target owns the lighting, so a graph does not get the snow's sun boost, the blue shade on the ambient light alone (the Shade output is an approximation), or the clouds' shadows on the sun. Almanac's lit shader has all three.</li>
+<li>A graph is compiled as one whole program: it does not get the builds by weather state, so it costs more to draw than the lit shader.</li>
+</ul>
+<h2 id="your-own-shaders">Your own shaders</h2>
+<p>A hand-written URP shader can include Almanac's surface functions and call them:</p>
+<pre><code class="language-hlsl">#include "Packages/com.norvmbega.almanac/Runtime/Shaders/Common/WeatherSurface.hlsl"</code></pre>
+<p>Then call:</p>
+<ul>
+<li><code>WeatherApplyCoverLit(positionWS, normalWS, albedo, smoothness, bakedGI, sunBoost, cover)</code> before its lighting;</li>
+<li>or the shorter <code>WeatherApplyCover</code>.</li>
+</ul>
+<p>Both give the snow, slush and water (the film, puddles, ice). For the rings and ripples, call the overload <code>WeatherApplyCoverLit(positionWS, normalWS, puddles, albedo, smoothness, bakedGI, sunBoost, cover, ripples)</code> (<code>puddles</code> 0 to 1: your material's toggle), fade your normal map toward the mesh's normal by <code>cover</code>, then call <code>WeatherApplyRipples(positionWS, ripples, shadingNormalWS)</code> before the lighting. <code>Packages/com.norvmbega.almanac/Runtime/Shaders/Common/WeatherWater.hlsl</code> has the water's own functions (<code>WaterRainRings</code>, <code>WaterWindRipples</code>, <code>WaterNormal</code>, <code>WaterLook</code>), for a water surface of your own.</p>
+<p>Add the SubShader tag <code>"AlmanacCover" = "On"</code>, so the cover check counts it. (Almanac's own shaders carry the same tag. The older tag <code>"ClimateProCover" = "On"</code> is still accepted.)</p>
+<p>These HLSL functions are not part of the supported API in 1.0.0: they may change in a minor release.</p>
+<h2 id="what-cannot-be-covered-in-100">What cannot be covered in 1.0.0</h2>
+<ul>
+<li><strong>Unity Terrain</strong>, SpeedTree, and third-party or Asset Store shaders you cannot edit stay bare. So do Shader Graphs you do not add the node to.</li>
+<li><strong>Transparent materials</strong> stay bare.</li>
+<li><strong>Drift ridges and the wind's direction.</strong> The snow's drift ridges and streaks lie along the wind's direction, which is fixed in 1.0.0.</li>
+</ul>
+<p>See <a href="limits.html">Known limits</a> for the full list.</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

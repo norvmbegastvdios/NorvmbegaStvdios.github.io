@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almanac guide – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: Almanac guide.">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Almanac guide</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html" aria-current="page" style="color:var(--copper)">Almanac guide</a><a href="quick-start.html">Quick start</a><a href="setup.html">Setting up a scene</a><a href="lit-shader.html">Making surfaces take the weather</a><a href="reads-api.html">Reading the weather from your game</a><a href="multiplayer.html">Multiplayer (FishNet 4)</a><a href="limits.html">Known limits</a><a href="faq.html">FAQ</a></div>
+<p>This guide describes Almanac 1.0.0: weather, seasons, sky and surface cover for Unity's Universal Render Pipeline (URP).</p>
+<h2 id="what-almanac-does">What Almanac does</h2>
+<ul>
+<li><strong>Weather:</strong> rain, sleet, snow, wind, fog, clouds and temperature, from light showers to a blizzard.</li>
+<li><strong>Seasons:</strong> spring, summer, autumn and winter by default, or your own year of 1 to 8 named seasons. They set the temperature, the foliage's colour and falling leaves, with a snowline by altitude.</li>
+<li><strong>Sky and time of day:</strong> the sun, the moon and its phases, stars, cloud layers, and lighting and reflections that follow the hour.</li>
+<li><strong>Surface cover:</strong> snow and slush that build up and melt, wet ground, puddles with rain rings, ice, icicles, drips, snow piles and drifts.</li>
+<li><strong>Shelter:</strong> roofs, rooms and tree crowns keep snow and rain off what is under them, from the scene's colliders, with no volumes to place (a tree needs a collider on its crown, as the demo's trees have).</li>
+<li><strong>Water bodies:</strong> lakes, rivers and a sea with a tide and whitecaps; lakes and rivers freeze over with ice you can walk on.</li>
+<li><strong>Multiplayer:</strong> an optional FishNet 4 adapter, imported as a sample. Every player sees the same weather and the same cover.</li>
+<li><strong>Game reads:</strong> your scripts can ask how wet, icy, slippery or snowy a place is.</li>
+</ul>
+<h2 id="requirements">Requirements</h2>
+<table>
+<thead><tr><th></th><th></th></tr></thead>
+<tbody>
+<tr><td>Unity</td><td>6000.6.6f1 or newer; tested on 6000.6.6f1 and 6000.7.0f1</td></tr>
+<tr><td>Render pipeline</td><td>URP 17 (17.6 on Unity 6000.6, 17.7 on 6000.7), Forward+ renderer tested</td></tr>
+<tr><td>Platforms</td><td>Windows, macOS and Linux desktop</td></tr>
+<tr><td>Multiplayer (optional)</td><td>FishNet 4.x, not included; then the FishNet Adapter sample</td></tr>
+<tr><td>Colour space</td><td>Tuned in Gamma; Linear works but looks lighter (a retune for Linear projects is on the <a href="../../almanac/roadmap.html">roadmap</a>)</td></tr>
+</tbody></table>
+<p>Read <a href="limits.html">Known limits</a> before you build on Almanac.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="quick-start.html">Quick start</a>: see Almanac running in a few minutes.</li>
+<li><a href="setup.html">Setting up a scene</a>: every component, the settings assets, and the project settings that matter.</li>
+<li><a href="lit-shader.html">Making surfaces take the weather</a>: the lit shader, the material converter, Shader Graph and your own shaders.</li>
+<li><a href="reads-api.html">Reading the weather from your game</a>: the reads, the setters, the events, and their traps.</li>
+<li><a href="multiplayer.html">Multiplayer (FishNet 4)</a>: what is sent, what each machine works out, and what must match.</li>
+<li><a href="limits.html">Known limits</a>: what 1.0.0 does not do.</li>
+<li><a href="faq.html">FAQ</a>: twelve common questions.</li>
+</ol>
+<h2 id="help">Help</h2>
+<ul>
+<li>This guide ships in the package's <code>Documentation~</code> folder and is online at <a href="../../almanac/guide/index.html">norvmbega.com/almanac/guide/</a>.</li>
+<li>Email: support@norvmbega.com. We usually reply within 2 business days.</li>
+<li>The Almanac thread on Unity Discussions, the public issue tracker on GitHub and the public roadmap on norvmbega.com are linked from the store page.</li>
+</ul>
+<p>Third-party parts and their licences are listed in <code>Third-Party Notices.txt</code> at the package's root.</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

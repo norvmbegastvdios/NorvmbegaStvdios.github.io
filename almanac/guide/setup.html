@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setting up a scene – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: Setting up a scene.">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Setting up a scene</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html">Almanac guide</a><a href="quick-start.html">Quick start</a><a href="setup.html" aria-current="page" style="color:var(--copper)">Setting up a scene</a><a href="lit-shader.html">Making surfaces take the weather</a><a href="reads-api.html">Reading the weather from your game</a><a href="multiplayer.html">Multiplayer (FishNet 4)</a><a href="limits.html">Known limits</a><a href="faq.html">FAQ</a></div>
+<p>This page describes Almanac 1.0.0. It covers adding Almanac to your own scene, the settings assets, and the project settings that affect it.</p>
+<h2 id="the-quickest-way-copy-the-demos-rig">The quickest way: copy the demo's rig</h2>
+<p>The Demo Level sample holds a complete, wired rig. To use it in your scene:</p>
+<ol>
+<li>Import the <strong>Demo Level</strong> sample (<a href="quick-start.html#3-open-the-demo">Quick start</a>) and open its <strong>Demo_Level</strong> scene.</li>
+<li>Open your own scene too (drag it into the Hierarchy, so both are loaded).</li>
+<li>Copy these three objects from Demo_Level into your scene:
+<ul>
+<li><strong>World</strong>: the clock and the weather;</li>
+<li><strong>WeatherVisuals</strong>: rain, sleet, snow, fog and the cover on surfaces;</li>
+<li><strong>SkyRig</strong>: the sun, the moon, their lights and discs, and the sky's reflections.</li>
+</ul></li>
+<li>In your scene, turn off any other Directional Light. Almanac's sun and moon light the scene.</li>
+<li>On SkyRig's <strong>Sun Moon Rig</strong>, set <strong>Shadow Budget › Mode</strong> to <strong>Scale within your URP asset</strong>. The demo uses Almanac's own shadow table, which overrides your URP asset's shadow settings while playing (see <a href="#project-settings-that-matter">Shadows</a>).</li>
+<li>Open <strong>Window › Rendering › Lighting › Environment</strong>. Set <strong>Skybox Material</strong> to <code>M_Sky_Retro</code> (in <strong>Packages › Almanac › Runtime › Materials › Sky</strong>) and <strong>Sun Source</strong> to the <strong>Sun</strong> light under SkyRig. Sun Moon Rig warns at Play if the skybox isn't Almanac's sky, or if the Sun or Moon light isn't Directional.</li>
+<li>In the same window, under <strong>Other Settings</strong>, tick <strong>Fog</strong> and set its <strong>Mode</strong> to <strong>Exponential Squared</strong>. Almanac sets the fog's density and colour while it runs, but Unity decides from your saved scenes whether a player's shaders draw fog at all (see <a href="#project-settings-that-matter">Fog</a>).</li>
+<li>Unload Demo_Level and save your scene.</li>
+</ol>
+<p>Keep the sample's folder in your project: the copied objects use its rain particle system (<code>FX_Rain</code>) and its falling-leaf material.</p>
+<h2 id="the-parts-one-by-one">The parts, one by one</h2>
+<p>If you build the rig by hand, these are the components and what each needs. The rig's components are under <strong>Add Component › Almanac › Core</strong>.</p>
+<table>
+<thead><tr><th>Object</th><th>Component</th><th>Needs</th></tr></thead>
+<tbody>
+<tr><td>World</td><td><strong>Offline World Clock</strong></td><td>A Day Night Settings asset</td></tr>
+<tr><td>World</td><td><strong>Offline Weather System</strong></td><td>A Weather Settings asset, and the clock above</td></tr>
+<tr><td>WeatherVisuals</td><td><strong>Weather Visuals</strong></td><td>A rain particle system (the Demo Level sample's <code>FX_Rain</code> prefab), the sleet and snow falls (<code>FX_Sleet</code> and <code>FX_Snow</code> in <strong>Runtime › Prefabs › Effects</strong>), the rain splashes (<code>FX_Rain_Splash</code>), and the snow and ice textures (filled in when you add the component)</td></tr>
+<tr><td>SkyRig</td><td><strong>Sun Moon Rig</strong></td><td>A Time Of Day Lighting asset, a Sun and a Moon light, the sun's lens flare (<code>LensFlare_Sun</code>), and two disc renderers with <code>M_Sky_Sun</code> and <code>M_Sky_Moon</code></td></tr>
+<tr><td>SkyRig</td><td><strong>Sky Reflection</strong></td><td>Nothing</td></tr>
+<tr><td>Any</td><td><strong>Warm-up</strong> (optional, recommended)</td><td>Nothing; see <a href="#avoiding-the-first-weather-stall">Avoiding the first-weather stall</a></td></tr>
+</tbody></table>
+<p>There is one clock and one weather system per scene. For multiplayer, the World object holds FishNet's NetworkObject and Almanac's <strong>World Clock (FishNet)</strong> and <strong>Weather System (FishNet)</strong>, from the <strong>FishNet Adapter</strong> sample, instead of the offline pair (see <a href="multiplayer.html">Multiplayer</a>).</p>
+<p><strong>If a required part is missing,</strong> the component says which one in a single Console message and switches itself off, rather than failing every frame. Weather Visuals without a rain particle system is the exception: it warns once and keeps running, so the fog, the cover and the water still work, with no rain drawn.</p>
+<p><strong>Optional components for your own objects</strong> (under <strong>Add Component › Almanac › Surfaces</strong>, and <strong>Almanac › Water</strong> for Water Body):</p>
+<table>
+<thead><tr><th>Component</th><th>Put it on</th><th>It does</th></tr></thead>
+<tbody>
+<tr><td><strong>No Weather Cover</strong></td><td>Characters, vehicles, anything that moves</td><td>Nothing lies on it, apart from an optional light dusting in falling snow</td></tr>
+<tr><td><strong>Snow Cap</strong></td><td>A hard-edged top: a roof, a wall's top, a lid</td><td>Builds a cap of snow that rises with the depth and rounds off at the rim</td></tr>
+<tr><td><strong>Snow Drift Catcher</strong></td><td>A wall, a fence, a solid</td><td>Snow piles against it on its downwind side in a blow</td></tr>
+<tr><td><strong>Drip Edges</strong></td><td>Any object that drips</td><td>Drips fall by themselves from the top edges of covered objects with colliders. This overrides one object's drips: off, how many, how fast, or your own edge lines (a gutter's spout)</td></tr>
+<tr><td><strong>Ground Relief</strong></td><td>Any object, over the ground</td><td>Surveys the ground's hollows at the start, so puddles and slush gather in the low places and run off the rises</td></tr>
+<tr><td><strong>Water Body</strong></td><td>An empty object at the water's level</td><td>A lake, river or sea that fills the ground below its level, with no mesh to make. Give it two or more points and it becomes a river along them; turn on its tide and it is a sea. It takes the rain's rings and the wind's ripples; lakes and rivers freeze from the shore in the cold and hold snow on their ice. Snow, slush and puddles end at the water's edge (<strong>Cover Cleared Below</strong>, also on Ground Relief); with a tide, the wet sand and that edge follow the tide</td></tr>
+</tbody></table>
+<p><strong>Snow on puddles.</strong> <strong>Weather Visuals › Snow Melts In Puddles</strong> sets how much snow falling on an open puddle melts into it: at 1 (the default) the puddle stays open; at 0 the snow covers it like any ground. A frozen puddle's ice takes the snow either way.</p>
+<p><strong>Solid ice.</strong> With a Water Body's <strong>Solid Ice</strong> on (the default), a frozen lake or river gets a collider wherever the ice has set, partly frozen too, growing from the shore and removed as it thaws. The collider follows the ice's spread but not its ragged edge exactly. It is on the Water Body's own layer.</p>
+<p><strong>Hollows behind a shore.</strong> For a sea, low ground behind a rise holds water only while the tide stands over the rise. Turn on the Water Body's <strong>Hollows Keep Water</strong> to keep such hollows filled at every tide, once the sea tops the rise at its highest. Set it before Play: it applies when the water is surveyed.</p>
+<h2 id="settings-assets">Settings assets</h2>
+<p>Almanac keeps its figures in four kinds of asset:</p>
+<table>
+<thead><tr><th>Asset</th><th>Used by</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td>Day Night Settings</td><td>The clock</td><td>The day's length in real seconds, the start hour</td></tr>
+<tr><td>Weather Settings</td><td>The weather</td><td>The states and their chances, temperatures, build-up and melt, and the link to a Season Cycle</td></tr>
+<tr><td>Season Cycle</td><td>Weather Settings</td><td>The year: 1 to 8 seasons, their temperatures, foliage colours and leaf fall, the latitude</td></tr>
+<tr><td>Time Of Day Lighting</td><td>Sun Moon Rig</td><td>The sun's and moon's light and colour through the day</td></tr>
+</tbody></table>
+<p><strong>The package's own assets are read-only.</strong> Almanac's defaults (in <strong>Packages › Almanac › Runtime › Data › World</strong>) cannot be saved once the package is installed, so edits to them do not stick. Before you tune anything, make your own:</p>
+<ul>
+<li><strong>Assets › Create › Almanac › World ›</strong> Day Night Settings, Weather Settings, Season Cycle or Time Of Day Lighting.</li>
+<li>Then point your scene's components at the new assets.</li>
+</ul>
+<p><strong>Edits made in Play mode stay.</strong> These are assets, not scene objects: a change you make to one while playing is still there when you stop. Changes to components are lost when Play ends, as usual in Unity.</p>
+<p><strong>Seasons are off until you link a cycle.</strong> The default Weather Settings has no Season Cycle. Create one and set it in your Weather Settings' <strong>Seasons</strong> field to make the year turn.</p>
+<h2 id="shelter">Shelter</h2>
+<p>Shelter works from your scene's colliders. Almanac casts rays upward around the camera and treats anything solid overhead as cover. So:</p>
+<ul>
+<li><strong>Roofs need colliders.</strong> A roof with only a renderer lets rain and snow through.</li>
+<li><strong>Tree crowns</strong> with colliders shelter too: well in leaf, less when bare.</li>
+<li>Doors and windows: see the shelter items in <a href="limits.html#shelter">Known limits</a>.</li>
+</ul>
+<h2 id="project-settings-that-matter">Project settings that matter</h2>
+<p><strong>Your scene's fog and ambient light.</strong> While it runs, Almanac sets the scene's fog, fog colour, ambient light and sun. It keeps your scene's own values and puts them back when its components are switched off or removed, and around a scene save. To keep your own, turn off <strong>Weather Visuals › Drive Fog</strong>, or <strong>Sun Moon Rig › Drive Ambient</strong> or <strong>Drive Fog Colour</strong>.</p>
+<p><strong>Fog.</strong> Almanac draws its fog with Unity's fog, in Exponential Squared mode, and turns it on while it runs. For a player to draw it, at least one scene in the build must be saved with fog on in Exponential Squared mode (<strong>Window › Rendering › Lighting › Environment › Other Settings</strong>). Or set <strong>Project Settings › Graphics › Fog Modes</strong> to <strong>Custom</strong> with <strong>Exponential Squared</strong> ticked. Otherwise Unity leaves fog out of the player's shaders, and the player shows no fog.</p>
+<ul>
+<li>The build warns you when this is missing, in a Console message that starts <code>[Almanac] Fog:</code>.</li>
+<li>A player built without fog never shortens the view (see Ground layers below), so nothing is hidden that the fog does not cover. It costs some speed.</li>
+</ul>
+<p><strong>Ground layers.</strong> Almanac shortens the camera's view in thick fog and snow, to save drawing what cannot be seen. Objects on the layers in <strong>Weather Visuals › Ground Layers</strong> are never hidden that way: put your terrain, ground and roads there. Nothing drips automatically from objects on those layers.</p>
+<ul>
+<li>Left at <strong>Nothing</strong>, the field uses a layer named "Ground" if your project has one. A Weather Visuals you add in the editor fills it in with that layer.</li>
+<li>If there are no ground layers at all, the view is not shortened. There is no error: it costs some speed and changes nothing you see.</li>
+<li>To add a "Ground" layer, choose <strong>Tools › Almanac › Create 'Ground' Layer</strong>. It asks before it changes your project's layers, and is greyed out once the layer exists. Then put your ground objects on it.</li>
+</ul>
+<p><strong>Your cameras' cull distances.</strong> While the view is shortened, Almanac shortens your player cameras' per-layer cull distances. Where your own distance for a layer is already shorter, it is kept, and your own values are put back when the weather clears. Turn off <strong>Weather Visuals › Cut View In Thick Weather</strong> and Almanac never changes your cameras' cull distances.</p>
+<p><strong>Shadows.</strong> Sun Moon Rig softens and shortens the sun's shadows in dull light, through your URP asset's shadow settings, and puts them back when Play ends. Choose how in <strong>Sun Moon Rig › Shadow Budget › Mode</strong>:</p>
+<ul>
+<li><strong>Scale within your URP asset:</strong> your own shadow settings are the most it uses.</li>
+<li><strong>Almanac's table:</strong> the demo's tuned values, whatever your URP asset says.</li>
+<li><strong>Off:</strong> your URP asset is never changed. Almanac still reads its shadow distance, so the weather's shaders match it.</li>
+</ul>
+<p>Which mode a rig starts with depends on how it got into your scene:</p>
+<ul>
+<li><strong>A Sun Moon Rig you add in the editor</strong> starts with <strong>Scale within your URP asset</strong>.</li>
+<li><strong>The demo's SkyRig, and Sun Moon Rigs in scenes saved before you installed this version, keep Almanac's table.</strong> If you copied it into your scene (see <a href="#the-quickest-way-copy-the-demos-rig">The quickest way</a>), switch it to <strong>Scale within your URP asset</strong> unless you want the demo's shadows.</li>
+<li><strong>A Sun Moon Rig added by a script at run time</strong> starts with <strong>Almanac's table</strong>. Set the mode from your script after adding it:</li>
+</ul>
+<pre><code class="language-csharp">// using Norvmbega.Almanac.World;
+var rig = skyObject.AddComponent&lt;SunMoonRig&gt;();
+rig.ShadowBudgetMode = ShadowBudget.Mode.ScaleWithinAsset; // or .Off, or .AlmanacTable</code></pre>
+<p><strong>Your game's graphics menu.</strong> Shadow Budget writes your URP asset's shadow distance, cascade count and shadow map size while it runs. If your game's graphics menu changes those settings at run time, set <strong>Shadow Budget › Mode</strong> to <strong>Off</strong>, so Almanac leaves the asset alone. Or make those changes through the Shadow Budget.</p>
+<p><strong>The camera Almanac follows.</strong> Almanac follows the camera in <strong>Weather Visuals › Player Camera</strong> (or <code>WeatherVisuals.PlayerCamera</code> from code). Left empty, it follows the last game camera drawn to the screen, else the one tagged MainCamera, and warns once if it finds none. Set it when your player's camera isn't tagged MainCamera, or to switch views.</p>
+<p><strong>Colour space.</strong> Almanac 1.0.0's look was tuned in Gamma colour space. In a Linear project, colours and the darkening of wet ground read somewhat lighter, and the demo reads paler than designed. A retune for Linear projects is on the <a href="../../almanac/roadmap.html">roadmap</a>.</p>
+<ul>
+<li>To see the demo as designed, set <strong>Edit › Project Settings › Player › Other Settings › Color Space</strong> to <strong>Gamma</strong>. This changes how your whole project renders, so try it in a copy of your project or a fresh one.</li>
+</ul>
+<p><strong>Input.</strong> The package reads no input. The demo works with either the old Input Manager or the Input System package.</p>
+<h2 id="avoiding-the-first-weather-stall">Avoiding the first-weather stall</h2>
+<p>The first time a shader version is drawn, the graphics driver builds it, and the frame waits. The weather changes which versions are drawn: night, overcast and faint light change the sun's shadows, and snow and water change the lit shader's build. Without a warm-up, the first such change can stall the game for a moment.</p>
+<p>Add <strong>Warm-up</strong> (<strong>Add Component › Almanac › Core › Warm-up</strong>) to any object. At the scene's start it covers the screen with a progress bar, draws every version once (with <strong>Lit Builds By State</strong> off, only the one larger build), then lifts the cover.</p>
+<ul>
+<li><strong>Your own loading screen:</strong> turn <strong>Cover</strong> off and read <code>Progress</code> (0 to 1), <code>IsDone</code>, or the <code>Done</code> event.</li>
+<li><strong>What it cannot warm:</strong> materials that are not in the scene at the start. Instantiate your prefabs before it runs.</li>
+<li>The wait moves to the load. It is not removed.</li>
+</ul>
+<h3 id="the-first-launch-on-a-machine">The first launch on a machine</h3>
+<p>The first time a game runs on a machine, the warm-up compiles Almanac's lit shader for every weather state, behind the cover. On an Intel Mac with Iris Plus graphics (Metal), the first launch took about 7 to 8 minutes; on a desktop RTX 4070 (Direct3D 12), about 1 minute. Later launches take seconds, because the system keeps the compiled shaders.</p>
+<p>To make that wait easier on players:</p>
+<ul>
+<li><strong>Warm up behind your own loading screen.</strong> Turn the warm-up's <strong>Cover</strong> off and show your own progress from <code>Progress</code> and <code>Done</code>, at a point where players expect to wait.</li>
+<li><strong>Choose the trade-off with Lit Builds By State</strong> (on <strong>Weather Visuals</strong>). On (the default), the warm-up builds a smaller shader for each weather state: a longer first launch, faster frames. Off, it builds one larger shader: a much shorter first launch, slower frames. If every scene in a player has it off, that player is built without the per-state shaders, and it stays off even if a script turns it on, with one warning.</li>
+<li><strong>Leave the warm-up's Weather Builds on.</strong> Turned off, it prepares only the state shown at load, and each other state then stalls the game the first time the weather reaches it. To shorten the first launch, turn Lit Builds By State off instead.</li>
+</ul>
+<h2 id="shorter-player-builds">Shorter player builds</h2>
+<p><strong>Build Almanac/Lit for two or more cascades only</strong> is in <strong>Project Settings › Graphics › URP › Almanac</strong>. It is off by default.</p>
+<p>URP builds every lit shader twice for the sun's shadows: once for one shadow cascade, and once for two or more. It keeps both because a script may change the cascade count while the game runs. Almanac never draws with one cascade when your URP asset has two or more: Sun Moon Rig's Shadow Budget keeps at least two. So in most desktop projects, about half of Almanac/Lit's shader versions are built and never used.</p>
+<p>With the setting on:</p>
+<ul>
+<li><strong>Player builds leave out Almanac/Lit's one-cascade versions.</strong> That is about half its versions, and about half of its share of a clean build's shader compile time. Nothing changes in the editor. The first-launch warm-up does not change either, because it never draws those versions.</li>
+<li><strong>It leaves them out only when that is safe.</strong> The build checks every URP asset that the target platform's quality levels use. If any of them casts the sun's shadows with one cascade, or, on Android, lets Adaptive Performance lower its cascades, the build keeps the one-cascade versions. The Console then names the asset, in a message that starts <code>[Almanac] Strip Almanac/Lit: one-cascade versions</code>.</li>
+<li><strong>A player raises a cascade count of 1 to 2</strong> before the frame draws, and logs one warning (<code>[Almanac] Shadows: ...</code>). This covers your own scripts, a quality level switched while the game runs, and Shadow Budget with <code>ShadowBudget.NeverOneCascade</code> set to false in code. Without it, Almanac surfaces would lose the sun's shadows.</li>
+</ul>
+<p>Leave the setting off if your game needs one shadow cascade on Almanac surfaces while it runs.</p>
+<h2 id="unity-67-fast-build">Unity 6.7: Fast Build</h2>
+<p>Unity 6.7's Fast Build option (Graphics settings) works with Almanac as it is. Do not add a <strong>Keyword Declaration Override</strong> that turns Almanac's <code>_ALMANAC_*</code> keywords into <code>dynamic_branch</code>: those keywords pick the lit shader's small per-weather builds, and as dynamic branches every material would draw the whole, slower program.</p>
+<h2 id="removing-almanac-from-a-scene">Removing Almanac from a scene</h2>
+<p>Delete the World, WeatherVisuals and SkyRig objects: your scene's fog, ambient light and sun come back by themselves. Set your own skybox again and turn your own Directional Light back on. Converted materials stay on Almanac's lit shader until you switch them back (see <a href="lit-shader.html#the-converter">Making surfaces take the weather</a>).</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

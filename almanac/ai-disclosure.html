@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Almanac was made – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac&#x27;s AI disclosure: what was made with AI assistance and what the developer did.">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../index.html"><img src="../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../almanac/index.html" aria-current="page">Almanac</a>
+      <a href="../docs.html">Docs</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>How Almanac was made</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<p><strong>Made with AI assistance.</strong> Almanac is made by a solo developer, working with two machines and an AI coding assistant: Claude Code, from Anthropic. This page says exactly what that means.</p>
+<p><strong>Code, shaders, tests and documentation.</strong> Almanac's C# code, its HLSL shaders, its editor tools, its automated tests and this guide were written by Claude, directed by the developer. Almost all of the 1,100 commits up to the 1.0.0 release, 1,090, are co-authored by Claude: 1,042 by the Claude Opus 5.5 model, which wrote the package, and 48 by Claude Fable 5.2, which audited it.</p>
+<p><strong>What the developer did.</strong> The developer decided what Almanac does and how it looks, and made every release decision. More than 230 rulings on what to build, change or reject are recorded in the project. The code was not reviewed by reading each line. It was reviewed by running it: more than 1,000 automated test runs in the Unity Editor and in player builds, each prompted by the developer's revisions and decisions or followed by new ones, at least 12 play tests by the developer (in the Unity Editor, a Windows player build, and two machines playing together on a local network), and the audit below. Every look was judged in the editor before it was kept, and every page of this guide and of the store text was read and approved by the developer.</p>
+<p><strong>The audit.</strong> Before release, a separate model, Claude Fable 5.2, which had no part in writing the code, read the whole package and its demo. It looked for the weak points AI-written code tends to have: leftover or duplicated code, internal notes left in what buyers see, settings that are hard to find or use, and work done every frame that need not be. It reported 62 findings. 46 were fixed before release; the rest are listed in Known limits or on the roadmap.</p>
+<p><strong>Models and textures.</strong> The demo level's models (the houses, furniture, rocks and plants) and its textures were made by scripts, not in a modelling or painting program: Blender Python scripts for the models and their textures, and Unity C# scripts for the package's own textures. Claude wrote the scripts. The results were adjusted through the scripts until the developer accepted them.</p>
+<p><strong>Third-party content.</strong> Two of the package's snow textures are derived from CC0 photo-scanned textures by Rob Tuytel on Poly Haven. One demo shader is adapted from Unity's Universal Render Pipeline. Both are listed in <code>Third-Party Notices.txt</code>.</p>
+<p><strong>What was not used.</strong> No image generator, no 3D-model generator and no audio generator was used. Almanac contains no generated images, generated meshes or generated sound. The store's screenshots are rendered in the Unity Editor from the demo level, unedited.</p>
+<p><strong>No AI in your game.</strong> Almanac has no AI features. It calls no AI service, sends no data anywhere, and generates nothing while your game runs.</p>
+<p>If you have a question about how any part of Almanac was made, write to support@norvmbega.com, or ask in the Almanac thread on Unity Discussions (&lt;Unity Discussions thread URL&gt;).</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../docs.html">Docs</a><a href="../changelog.html">Changelog</a><a href="../support.html">Support</a><a href="../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

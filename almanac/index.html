@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almanac: Weather, Seasons and Sky for URP – Norvmbega Stvdios</title>
+<meta name="description" content="Weather, seasons, sky and time of day for URP: rain, sleet, snow and wind that leave snow, slush, wet ground, puddles and ice on surfaces. FishNet 4 multiplayer as a sample.">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../index.html"><img src="../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../almanac/index.html" aria-current="page">Almanac</a>
+      <a href="../docs.html">Docs</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Almanac: Weather, Seasons and Sky for URP</h1>
+    <p>Weather, seasons, sky and time of day for URP: rain, sleet, snow and wind that leave snow, slush, wet ground, puddles and ice on surfaces. FishNet 4 multiplayer as a sample.</p>
+  </div>
+</div>
+
+<main class="wrap prose">
+<p><a class="btn" href="guide/quick-start.html">Quick start</a> <a class="btn alt" href="guide/index.html">Read the guide</a></p>
+<p><strong>Before you buy: what 1.0.0 does not do</strong></p>
+<ul>
+<li>No lightning, thunder or weather sound yet (planned for 1.1.0).</li>
+<li>No Unity Terrain, SpeedTree or third-party shader cover yet (1.2.0). Converted materials do not read lightmaps (1.4.0).</li>
+<li>No presets, and the wind's direction cannot be set yet (1.3.0).</li>
+<li>Fog fills building interiors (1.0.1).</li>
+<li>Shelter counts every solid (non-trigger) collider as cover, so a vehicle or an invisible boundary keeps the weather off what is under it; a layer setting comes in 1.0.1.</li>
+<li>Multiplayer: FishNet 4 only (FishNet 5 in 1.5.0; Netcode for GameObjects and Mirror in 1.7.0). A late joiner's clock can take up to about 3 seconds to settle (1.0.1). Tested on one machine and on two machines on a local network (macOS and Linux); internet and Windows tests in 1.0.1.</li>
+<li>The first launch on a machine prepares the shaders for every weather state behind a progress screen: about 1 minute on a recent desktop GPU, up to about 8 minutes on an older Intel Mac; seconds after that. A setting trades a shorter first launch for slower frames. Pauses of up to about 1.3 seconds have been seen in play on Windows Direct3D 12 (fix planned for 1.0.1).</li>
+<li>Desktop only (Windows, macOS, Linux). URP 17 only. Tested with the Forward+ renderer (Forward and Deferred in 1.0.1).</li>
+<li>Tuned in Gamma colour space: in a Linear project, colours and wet ground read somewhat lighter and the demo looks paler. Set the project to Gamma to see it as designed; a retune for Linear projects is planned for 1.0.1.</li>
+</ul>
+<p>Every limit, with dates, is on the public roadmap: <a href="../almanac/roadmap.html">norvmbega.com/almanac/roadmap.html</a></p>
+<p><strong>Weather that stays on the ground.</strong></p>
+<p>Almanac runs the weather, the seasons and the sky from one simulated world, and lets that weather leave its mark. Snow settles and deepens through a storm, then thaws to slush. Rain darkens the ground, fills puddles in the hollows and rings them with drops. A cold night freezes the puddles; icicles grow along the eaves, drip in the thaw and snap in the wind.</p>
+<p><strong>Shelter without placing a single volume.</strong></p>
+<p>Roofs, porches and tree crowns keep the weather off what is under them. Almanac finds cover from your scene's colliders: the floor of a barn stays dry, a porch keeps a dry strip under its eave, and a tree in leaf leaves a dry ring beneath it that fills in once the leaves fall.</p>
+<p><strong>It builds up and melts.</strong></p>
+<p>Nothing switches on and off. Snow and slush build up with the snowfall's strength and melt with the temperature and the sun. Wet ground dries, puddles drain, and ice forms and thaws. With one option on, skipping the clock ahead adds the snow and slush those hours would have laid or melted.</p>
+<p><strong>A year, not a date.</strong></p>
+<p>Spring, summer, autumn and winter by default, or your own year of 1 to 8 seasons, set the temperature, the foliage's colour, falling and lying leaves, and the snowline by altitude. Each season blends into the next. The sun's path and the day's length follow the time of year and your latitude, and the moon goes through its phases among the stars.</p>
+<p><strong>The same world for every player.</strong></p>
+<p>The optional FishNet 4 adapter, included as a sample, sends a few values: the clock, the weather and what lies on the ground. Each machine works out the rest from its own copy of the scene, so every player sees the same snow and the same puddles, and your game reads the same values on every machine. Late joiners and saved games arrive at the same world.</p>
+<p><strong>Your game can read it.</strong></p>
+<p>Ask how wet, icy, slippery or snowy a place is, how hard it is raining, the temperature, or the depth of a lake. Use it for footsteps, traction, a "cold and wet" survival stat or a scripted storm. The reads, setters and events are documented, with their traps. Pause it with your game, hold a weather from code, and choose the camera it follows.</p>
+<p><strong>One package.</strong></p>
+<p>Weather, seasons, sky, surface cover and water bodies are in one package, and the FishNet 4 adapter comes with it as a sample, with no paid modules. Every 1.x update is free for owners.</p>
+<p><strong>What's included</strong></p>
+<ul>
+<li><strong>Weather:</strong> rain, sleet and snow from light to a blizzard, wind, fog, clouds and temperature. Eight weather states that blend into one another.</li>
+<li><strong>Seasons:</strong> spring, summer, autumn and winter by default, or 1 to 8 of your own, each blending into the next; foliage colour and leaf fall, a snowline by altitude.</li>
+<li><strong>Sky and time of day:</strong> a procedural sky with the sun, the moon and its phases, stars, shooting stars and cloud layers; the clouds' moving shadows; lighting and reflections that follow the hour.</li>
+<li><strong>Surface cover:</strong> snow and slush that build up and melt, wet ground, puddles with rain rings and wind ripples, ice, icicles, drips, snow piles and drifts against walls, snow caps on roofs.</li>
+<li><strong>Automatic shelter</strong> from roofs, walls and tree crowns.</li>
+<li><strong>Water bodies:</strong> lakes, rivers and a sea with a tide and whitecaps, which take the rain's rings; lakes and rivers freeze from the shore. Frozen lakes and rivers are solid to walk on.</li>
+<li><strong>Almanac Lit:</strong> a URP lit shader that shows the cover, compiled in small builds by weather state so a dry scene pays only for what it draws. A converter switches your URP Lit and Simple Lit materials to it, with Undo. Shader Graph sub graphs and an HLSL include bring the cover to your own shaders.</li>
+<li><strong>Multiplayer:</strong> an optional FishNet 4 adapter, imported as a sample, with late joiners and host saves.</li>
+<li><strong>A shader warm-up</strong> that prepares the weather's shader versions behind a progress bar at load.</li>
+<li><strong>A demo level:</strong> a small island with a hamlet, a lake, a river and the sea, houses and furniture, and a weather panel to drive every state.</li>
+<li><strong>A guide</strong>, online (<a href="../almanac/guide/index.html">norvmbega.com/almanac/guide/</a>) and in the package: quick start, setup, surfaces, the reads API, multiplayer, known limits and an FAQ.</li>
+</ul>
+<p><strong>Requirements</strong></p>
+<ul>
+<li>Unity 6000.6.6f1 or newer (tested on 6000.6.6f1 and 6000.7.0f1).</li>
+<li>Universal Render Pipeline 17. Tested with the Forward+ renderer.</li>
+<li>Windows, macOS or Linux desktop.</li>
+<li>Multiplayer: FishNet 4.x, not included; then import the FishNet Adapter sample.</li>
+<li>Almanac adds no renderer feature to your URP asset.</li>
+</ul>
+<p><strong>Support</strong></p>
+<p>Email support@norvmbega.com, the Almanac thread on Unity Discussions (&lt;Unity Discussions thread URL&gt;), or the public issue tracker on GitHub (https://github.com/norvmbegastvdios/Almanac/issues). We usually reply within 2 business days.</p>
+<p><strong>Updates</strong></p>
+<p>Almanac follows semantic versioning. Every 1.x update, minor or patch, is free for owners. See the upgrade policy on the roadmap page (<a href="../almanac/roadmap.html">norvmbega.com/almanac/roadmap.html</a>).</p>
+<p><strong>Made with AI assistance.</strong> Almanac's code, shaders, documentation and the scripts that build its demo models and textures were written by Claude (Anthropic), directed, tested and approved by the developer. No image, 3D or audio generator was used, and Almanac uses no AI while your game runs. Questions: support@norvmbega.com.</p>
+<h2 id="more">More about Almanac</h2>
+<ul>
+<li><a href="guide/index.html">The guide</a>: setting up, surfaces, the reads API, multiplayer, known limits and the FAQ.</li>
+<li><a href="roadmap.html">The roadmap</a>: what comes next.</li>
+<li><a href="upgrade-policy.html">The upgrade policy</a>: which updates are free.</li>
+<li><a href="ai-disclosure.html">How Almanac was made</a>: the AI disclosure.</li>
+<li><a href="../support.html">Support</a>.</li>
+</ul>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../docs.html">Docs</a><a href="../changelog.html">Changelog</a><a href="../support.html">Support</a><a href="../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

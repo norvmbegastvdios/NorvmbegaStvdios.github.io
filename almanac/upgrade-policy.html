@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almanac upgrade policy – Norvmbega Stvdios</title>
+<meta name="description" content="Which Almanac updates are free, and how versions are numbered.">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../index.html"><img src="../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../almanac/index.html" aria-current="page">Almanac</a>
+      <a href="../docs.html">Docs</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Almanac upgrade policy</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<h2 id="updates-are-free-within-a-major-version">Updates are free within a major version</h2>
+<p>Every 1.x update of Almanac, minor (1.1.0, 1.2.0…) and patch (1.0.1, 1.0.2…), is free for everyone who owns Almanac 1.x. The same will hold for 2.x and every later major version.</p>
+<h2 id="major-versions">Major versions</h2>
+<p>A major version (2.0.0, 3.0.0) is reserved for changes that cannot be made without breaking something: changing or removing network data (adding to it may come in a minor), the save format, the documented API, or the oldest supported Unity version. The oldest supported Unity version is raised only in a major version.</p>
+<ul>
+<li>A major version may cost more than the previous one for new buyers.</li>
+<li>Existing owners get it free or at a reduced upgrade price. The price is announced with the major version.</li>
+<li>After a major version ships, the previous one keeps receiving critical fixes for six months.</li>
+</ul>
+<h2 id="semantic-versioning-on-the-documented-api">Semantic versioning on the documented API</h2>
+<p>Almanac follows <a href="https://semver.org/">Semantic Versioning</a> for its documented API, except that a patch may add an optional setting that fixes a known limit. The documented API is the types and members listed in the guide's "Reading the weather from your game" page, and the components' Inspector fields.</p>
+<ul>
+<li><strong>Patch (1.0.x):</strong> fixes, speed, documentation, small editor tools, and new optional settings that only fix a known limit. Nothing is changed or removed.</li>
+<li><strong>Minor (1.x.0):</strong> new features that add to the API without breaking it. A minor may add to the network data, never change or remove it.</li>
+<li><strong>Major (x.0.0):</strong> changes that break the documented API, change or remove network data, break saves, or raise the oldest supported Unity version.</li>
+</ul>
+<p>Interfaces you implement (<code>IWorldClock</code>, <code>IWeatherSource</code> and the optional ones) gain members only in a major version; new abilities come as new optional interfaces.</p>
+<p>Anything in the documented API that must go is first marked obsolete for at least one minor release. Public code outside the documented API is internal and may change in a minor release.</p>
+<h2 id="changed-defaults-and-looks">Changed defaults and looks</h2>
+<p>A component's values are saved in your scene, so a changed default reaches only components added after the update; a change to the settings assets Almanac ships reaches every scene that uses them.</p>
+<table>
+<thead><tr><th>Kind of change</th><th>Example</th><th>Where it may go</th></tr></thead>
+<tbody>
+<tr><td>A default changed to fix a bug</td><td>Puddles filling too deep</td><td>A patch, listed under "Look changes"</td></tr>
+<tr><td>How things look</td><td>The water's colour, snow sparkle, foam, wave shading, a retune for Linear colour space</td><td>A minor, listed under "Look changes", with the way back (the old values, or a setting)</td></tr>
+<tr><td>What the game reads return for the same weather</td><td><code>WetnessAt</code>, <code>SnowDepthAt</code>, <code>SlipperinessAt</code>, the temperature; how fast snow builds up or melts</td><td>A major. A fix that makes a read match what is drawn may come in a patch, listed.</td></tr>
+<tr><td>Removing a way to get the old behaviour back</td><td>Dropping a setting</td><td>A major</td></tr>
+</tbody></table>
+<h2 id="what-carries-over-within-1x">What carries over within 1.x</h2>
+<ul>
+<li>Settings assets and materials made with 1.0.0 keep working in every 1.x.</li>
+<li>Saves (<code>WorldSaveState</code>) made with 1.0.0 load in every 1.x.</li>
+<li>Within a minor version (1.1.x, 1.2.x…) the network data never changes, so builds of your game on different patches can play together. A minor version may add to it, never change or remove it.</li>
+<li>A release that changes how an existing scene looks says so in its changelog, under "Look changes".</li>
+</ul>
+<h2 id="the-changelog">The changelog</h2>
+<p>Each release lists its changes in <code>CHANGELOG.md</code>, in the package, under Added, Changed, Deprecated, Removed and Fixed, plus "Look changes" and "Upgrade notes" when there are any. Each entry gives its release date and the Unity versions it was tested on.</p>
+<p>Every entry after 1.0.0 says whether the <strong>FishNet Adapter</strong> sample changed. The adapter is a sample, so updating Almanac does not update it: when it has changed, import the sample again (see the guide's Multiplayer page).</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../docs.html">Docs</a><a href="../changelog.html">Changelog</a><a href="../support.html">Support</a><a href="../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

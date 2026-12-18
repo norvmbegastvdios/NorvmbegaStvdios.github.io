@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Changelog – Norvmbega Stvdios</title>
-<meta name="description" content="Release notes for Norvmbega Stvdios Unity assets.">
+<meta name="description" content="What changed in each version of our assets.">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,6 +14,7 @@
     <a href="index.html"><img src="stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
     <nav>
       <a href="index.html">Home</a>
+      <a href="almanac/index.html">Almanac</a>
       <a href="docs.html">Docs</a>
       <a href="changelog.html" aria-current="page">Changelog</a>
       <a href="support.html">Support</a>
@@ -26,15 +27,37 @@
 </div>
 
 <main class="wrap prose">
-  <section class="release">
-    <h2>1.0.0</h2>
-    <p class="date">Release date to be announced</p>
-    <ul>
-      <li>Initial release.</li>
-    </ul>
-  </section>
-
-  <p class="note">Add each new version above the previous one, with its date and a short list of what was added, changed or fixed.</p>
+<section class="release">
+<h2>Almanac 1.0.0</h2>
+<p class="date">Release date to be announced</p>
+<p>The first release.</p>
+<h4 id="added">Added</h4>
+<ul>
+<li>Weather: rain, sleet and snow from light to a blizzard, with wind, fog, clouds and temperature. Eight weather states that blend into one another, run offline or shared online.</li>
+<li>Seasons: spring, summer, autumn and winter by default, or a year of 1 to 8 named seasons, that set the temperature, the foliage's colour and falling leaves, with a snowline by altitude.</li>
+<li>Sky and time of day: a procedural sky with the sun, the moon and its phases, stars and cloud layers; the clouds' moving shadows; lighting and reflections that follow the time of day.</li>
+<li>Cover on surfaces: snow and slush that build up and melt, wet ground, puddles with rain rings and wind ripples, ice, snow piles and drifts, snow caps, icicles and drips.</li>
+<li>Shelter: roofs, walls and tree crowns keep the snow and rain off what is under them, worked out from the scene's colliders.</li>
+<li>Water bodies: lakes, rivers and a sea with a tide and whitecaps. Snow, slush and puddles end at the water's edge (Cover Cleared Below, on Water Body and Ground Relief), and snow falling on an open puddle melts into it (Snow Melts In Puddles, on Weather Visuals).</li>
+<li>Solid Ice on Water Body (on by default): frozen lakes and rivers get a collider where the ice has set.</li>
+<li>Hollows Keep Water on Water Body: a sea keeps low ground behind a rise filled at every tide.</li>
+<li>Almanac Lit (<code>Almanac/Lit</code>), a URP lit shader that shows the cover, built by the weather's state so a scene draws only what can show (Lit Builds By State on Weather Visuals: on, faster frames; off, a much shorter first launch); a converter from URP Lit and Simple Lit that says what it doesn't carry, warns about baked lightmaps, and skips material variants, materials inside models and read-only package materials; Shader Graph sub graphs (Weather Cover, Weather Ripples) and an HLSL include for your own shaders.</li>
+<li>Game reads: wetness, puddles, open water, slipperiness, snow depth, temperature and precipitation at a place, with setters, events and save and load (<code>WorldSaveState</code>).</li>
+<li>Pause: <code>OfflineWorldClock.Paused</code> holds all offline Almanac time and resumes with no jump. AutoChange on the weather holds a state until code sets another.</li>
+<li>Player Camera on Weather Visuals (and <code>WeatherVisuals.PlayerCamera</code>): the camera the weather follows; left empty, the last camera drawn, then MainCamera.</li>
+<li>Your scene's lighting is handed back: the fog, ambient light and sun Almanac drives return when its components are switched off or removed (Drive Fog, Drive Ambient and Drive Fog Colour to opt out).</li>
+<li>Multiplayer: an optional FishNet 4 adapter, shipped as the FishNet Adapter sample, that keeps the clock, the weather and the build-up the same for every player, late joiners included.</li>
+<li>Warm-up: a component that prepares the weather's shader versions at load, behind a progress bar.</li>
+<li>Set-up help: a Ground Layers field on Weather Visuals and a Tools &gt; Almanac &gt; Create 'Ground' Layer menu; a component with a missing required reference names it in one Console message and switches itself off; components sit under Add Component &gt; Almanac (Core, Surfaces, Water, Debug); warnings for a skybox without Almanac's sky, a Sun or Moon light that isn't Directional, a second clock, weather or Weather Visuals, and objects marked Batching Static whose material sways, uses card foliage or a per-plant season tint; a Console and build warning when a FishNet other than FishNet 4 is installed.</li>
+<li>A build warning when no scene in the build is saved with Exponential Squared fog on, so the player would show no fog; such a player never shortens the view.</li>
+<li>Shadow Budget modes on Sun Moon Rig: Off, Scale within your URP asset (the default for a rig added in the editor) and Almanac's table.</li>
+<li>Build Almanac/Lit for two or more cascades only (Project Settings &gt; Graphics &gt; URP &gt; Almanac, off by default): player builds leave out Almanac/Lit's one-cascade shadow versions, about half of them, when every URP asset of the platform uses two or more cascades.</li>
+<li>Cameras keep their own per-layer cull distances; the weather's view cut only shortens them in thick weather.</li>
+<li>Sample: the Demo Level, which runs with the Input System package or the old Input Manager.</li>
+<li>Sample: the FishNet Adapter (the networked World Clock and Weather System), which compiles only with FishNet 4.</li>
+<li>Unity 6000.6.6f1 or newer; tested on 6000.6.6f1 and 6000.7.0f1.</li>
+</ul>
+</section>
 </main>
 
 <footer><div class="wrap">

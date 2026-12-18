@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almanac roadmap – Norvmbega Stvdios</title>
+<meta name="description" content="What is planned for Almanac, by version and quarter.">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../index.html"><img src="../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../almanac/index.html" aria-current="page">Almanac</a>
+      <a href="../docs.html">Docs</a>
+      <a href="../changelog.html">Changelog</a>
+      <a href="../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Almanac roadmap</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<p>This page shows what each version of Almanac is planned to add. Dates are targets, given by quarter, and may move. The order may change as we learn from your reports.</p>
+<p>Every 1.x update, minor or patch, is free for owners. See the upgrade policy at the end of this page.</p>
+<table>
+<thead><tr><th>Version</th><th>Theme</th><th>Target</th></tr></thead>
+<tbody>
+<tr><td>1.0.0</td><td>First release</td><td>December 2026</td></tr>
+<tr><td>1.0.1</td><td>Fixes and trust</td><td>Early Q1 2027</td></tr>
+<tr><td>1.1.0</td><td>Storms and sound</td><td>Late Q1 2027</td></tr>
+<tr><td>1.2.0</td><td>Terrain and Shader Graph</td><td>Early Q2 2027</td></tr>
+<tr><td>1.3.0</td><td>The first hour, and authoring</td><td>Mid Q2 2027</td></tr>
+<tr><td>1.4.0</td><td>Lit shader parity</td><td>Late Q2 2027</td></tr>
+<tr><td>1.5.0</td><td>Trust and scale</td><td>Early Q3 2027</td></tr>
+<tr><td>1.6.0</td><td>Sky and water look</td><td>Q3 2027</td></tr>
+<tr><td>1.7.0</td><td>More netcodes</td><td>Q3 2027</td></tr>
+<tr><td>1.8.0</td><td>Sky and weather extras</td><td>Q3 2027</td></tr>
+<tr><td>1.9.0</td><td>Reach and workflow</td><td>Q4 2027</td></tr>
+<tr><td>1.10.0</td><td>Performance</td><td>Q4 2027</td></tr>
+<tr><td>1.11.0</td><td>World features</td><td>Q1 2028</td></tr>
+<tr><td>1.12.0</td><td>Reach II</td><td>Q2 2028</td></tr>
+<tr><td>2.0.0</td><td>Snow by place</td><td>H2 2028</td></tr>
+</tbody></table>
+<h2 id="100-first-release-december-2026">1.0.0, first release (December 2026)</h2>
+<p>Weather, seasons, sky and time of day; snow, slush, wet ground, puddles, ice, icicles, drips, piles and drifts that build up and melt; automatic shelter; lakes, rivers and a sea; the Almanac Lit shader with its converter and Shader Graph sub graphs; the FishNet 4 adapter (as a sample); the demo level. Its limits are listed on the store page and in the guide.</p>
+<h2 id="101-fixes-and-trust-early-q1-2027">1.0.1, fixes and trust (Early Q1 2027)</h2>
+<ul>
+<li>A late joiner's clock in step within a moment of joining.</li>
+<li>A Multiplayer (FishNet 4) demo sample.</li>
+<li>Clients connect after the first-launch warm-up.</li>
+<li>Fog kept out of building interiors.</li>
+<li>No stalls after the warm-up or in play (Windows Direct3D 12); a shorter first warm-up.</li>
+<li>A faster lit shader.</li>
+<li>Multiplayer tested over the internet and with Windows, with a player hosting (as in most games) and with a dedicated server, with published bandwidth figures.</li>
+<li>Forward, Deferred and Deferred+ renderers tested; IL2CPP tested.</li>
+<li>Editable copies of the settings in one click; quieter Console messages.</li>
+<li>Colours and looks retuned for Linear colour space projects.</li>
+<li>Meltwater fills puddles less deeply.</li>
+<li>The converter converts back, and can convert just the open scene.</li>
+<li>A layer setting for what counts as shelter.</li>
+<li>The full guide: an API page, a compatibility table, a longer FAQ, and a diagnostics report to copy into a support request.</li>
+</ul>
+<h2 id="110-storms-and-sound-late-q1-2027">1.1.0, storms and sound (Late Q1 2027)</h2>
+<ul>
+<li>Lightning, with a flash across the sky and on the scene.</li>
+<li>Thunder, delayed by distance.</li>
+<li>Weather sound: rain, wind, sleet and snow, muffled automatically indoors.</li>
+<li>Interfaces for controlling the weather and the clock, and for saving and loading.</li>
+<li>The demo gains a storm.</li>
+</ul>
+<h2 id="120-terrain-and-shader-graph-early-q2-2027">1.2.0, terrain and Shader Graph (Early Q2 2027)</h2>
+<ul>
+<li>Snow, wetness and puddles on Unity Terrain.</li>
+<li>The full Shader Graph node, with the per-weather builds.</li>
+<li>A published shader contract, so other shaders can read Almanac's weather.</li>
+<li>Terrain and SpeedTree trees' crowns as shelter; a wind zone that follows Almanac's wind.</li>
+<li>SpeedTree 8 and 9.</li>
+</ul>
+<h2 id="130-the-first-hour-and-authoring-mid-q2-2027">1.3.0, the first hour and authoring (Mid Q2 2027)</h2>
+<ul>
+<li>Set Up Scene: the whole rig in one click.</li>
+<li>Scene Check: a window that finds setup problems and fixes them, and lists every material that takes no weather.</li>
+<li>Climate presets (temperate, alpine, arid, tropical monsoon) and ready-made weather profiles.</li>
+<li>A settable prevailing wind.</li>
+<li>Sun, moon, calendar and weather events, with a listener that needs no code.</li>
+</ul>
+<h2 id="140-lit-shader-parity-late-q2-2027">1.4.0, lit shader parity (Late Q2 2027)</h2>
+<ul>
+<li>Lightmaps and Adaptive Probe Volumes.</li>
+<li>Reflection-probe blending and box projection; screen-space reflections.</li>
+<li>URP 17.7's quadratic light falloff, pre-exposure and volumetric fog.</li>
+<li>The converter tested against popular art packs; materials inside model files converted.</li>
+</ul>
+<h2 id="150-trust-and-scale-early-q3-2027">1.5.0, trust and scale (Early Q3 2027)</h2>
+<ul>
+<li>FishNet 5.</li>
+<li>A check that tells you when two machines' settings differ.</li>
+<li>Quality tiers: Low, Medium, High and Auto.</li>
+<li>A benchmark table of relative costs on named GPUs.</li>
+<li>The guide as a PDF.</li>
+</ul>
+<h2 id="160-sky-and-water-look-q3-2027">1.6.0, sky and water look (Q3 2027)</h2>
+<ul>
+<li>Clouds with depth, storm towers and rain curtains.</li>
+<li>Aurora.</li>
+<li>Rainbows, halos and sun dogs.</li>
+<li>Wind-driven waves and swell, foam and better shore water.</li>
+</ul>
+<h2 id="170-more-netcodes-q3-2027">1.7.0, more netcodes (Q3 2027)</h2>
+<ul>
+<li>Netcode for GameObjects and Mirror adapters.</li>
+<li>A guide section for dedicated servers.</li>
+</ul>
+<h2 id="180-sky-and-weather-extras-q3-2027">1.8.0, sky and weather extras (Q3 2027)</h2>
+<ul>
+<li>Hail.</li>
+<li>Eclipses and the Milky Way.</li>
+<li>Sky cubemap and HDRI export.</li>
+<li>More climates; a forecast API; weather zones by camera.</li>
+<li>The weather's wetness in screen-space reflections.</li>
+</ul>
+<h2 id="190-reach-and-workflow-q4-2027">1.9.0, reach and workflow (Q4 2027)</h2>
+<ul>
+<li>A bridge to The Visual Engine.</li>
+<li>Terrain grass shaders; open sheds and carports as shelter.</li>
+<li>A converter window.</li>
+<li>A Weather window with a preview in edit mode; a runtime overlay.</li>
+<li>An Inspector with the essentials first, and search.</li>
+<li>Online docs and a scripting reference.</li>
+<li>VR in multi-pass.</li>
+</ul>
+<h2 id="1100-performance-q4-2027">1.10.0, performance (Q4 2027)</h2>
+<ul>
+<li>Headroom for VR and the web, from precomputing what changes slowly.</li>
+<li>Culling for the weather's effects; lower CPU cost.</li>
+<li>A benchmark you can run.</li>
+</ul>
+<h2 id="1110-world-features-q1-2028">1.11.0, world features (Q1 2028)</h2>
+<ul>
+<li>Cover by zone; a wind that veers.</li>
+<li>Light shafts; a physically based sky; a star catalogue.</li>
+<li>A Timeline track for cutscenes.</li>
+<li>Seasonal ambience.</li>
+<li>A new save version that still reads older saves.</li>
+</ul>
+<h2 id="1120-reach-ii-q2-2028">1.12.0, reach II (Q2 2028)</h2>
+<ul>
+<li>Leaf cards from your own plant meshes.</li>
+<li>Transparent materials; XR single-pass instancing; DOTS instancing.</li>
+<li>A cover decal for objects you cannot convert.</li>
+<li>Black ice and hoarfrost.</li>
+<li>PurrNet, Photon PUN 2 and Photon Fusion 2 adapters.</li>
+<li>A WebGPU trial.</li>
+<li>A cookbook of recipes.</li>
+</ul>
+<h2 id="200-snow-by-place-h2-2028">2.0.0, snow by place (H2 2028)</h2>
+<p>A major version, because it changes the network data, the save format and some of the API.</p>
+<ul>
+<li>Snow depth that varies by place: deeper in drifts and hollows, thinner on slopes and under shelter, on uneven ground and terrain.</li>
+<li>Drifts and piles that persist; snow depth sent over the network and saved.</li>
+<li>Footprints that stay and sync.</li>
+<li>Snow falling off branches.</li>
+<li>Wind by place and slower melt in shade.</li>
+<li>The oldest supported Unity raised to the LTS current at release; names marked obsolete during 1.x removed.</li>
+</ul>
+<p>1.x keeps receiving critical fixes for six months after 2.0.0.</p>
+<h2 id="beyond-20-direction-not-commitments">Beyond 2.0 (direction, not commitments)</h2>
+<ul>
+<li>Volumetric clouds, as an opt-in high tier.</li>
+<li>A web player, if the WebGPU trial succeeds.</li>
+<li>Gameplay reads from snow by place: drift depth, packed snow and tracks.</li>
+<li>Biome and region content: more climates, zone presets, regional seasons.</li>
+<li>A mobile tier, measured on real devices.</li>
+<li>3.0.0: support for Unity's next render pipeline.</li>
+</ul>
+<p>Not planned: HDRP and the Built-in render pipeline.</p>
+<h2 id="upgrade-policy">Upgrade policy</h2>
+<ul>
+<li><strong>Every 1.x update is free for owners,</strong> minor and patch alike.</li>
+<li><strong>Major versions (2.0.0, 3.0.0) may cost more for new buyers.</strong> Existing owners get them free or at a reduced upgrade price. Prices are announced with each major.</li>
+<li><strong>Almanac follows semantic versioning for its documented API.</strong> A 1.x release adds and fixes; it does not break the documented API.</li>
+</ul>
+<p>The full policy is on norvmbega.com.</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../docs.html">Docs</a><a href="../changelog.html">Changelog</a><a href="../support.html">Support</a><a href="../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

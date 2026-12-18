@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Support – Norvmbega Stvdios</title>
-<meta name="description" content="Get help with Norvmbega Stvdios Unity assets.">
+<meta name="description" content="How to get help with Almanac and what to include in a report.">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,6 +14,7 @@
     <a href="index.html"><img src="stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
     <nav>
       <a href="index.html">Home</a>
+      <a href="almanac/index.html">Almanac</a>
       <a href="docs.html">Docs</a>
       <a href="changelog.html">Changelog</a>
       <a href="support.html" aria-current="page">Support</a>
@@ -26,22 +27,29 @@
 </div>
 
 <main class="wrap prose">
-  <h2>Get in touch</h2>
-  <p>Use the <a href="index.html#contact">contact form</a> and we'll reply as soon as we can. Please include the details below so we can help faster.</p>
-
-  <h2>When reporting a problem</h2>
-  <ul>
-    <li>Your Unity version and render pipeline (Built-in, URP or HDRP).</li>
-    <li>The version of our asset you're using. See the <a href="changelog.html">changelog</a>.</li>
-    <li>What you expected to happen and what happened instead.</li>
-    <li>Any error messages from the Unity Console, and steps to reproduce the issue.</li>
-  </ul>
-
-  <h2>Before you write</h2>
-  <p>Many questions are answered in the <a href="docs.html">documentation</a>, including the FAQ.</p>
-
-  <h2>Response time</h2>
-  <p>We aim to reply within a few business days. (Edit to match what you can commit to.)</p>
+<h2 id="getting-help">Getting help</h2>
+<table>
+<thead><tr><th>Channel</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>Email: support@norvmbega.com</strong></td><td>Anything, including questions with project details you would rather not post publicly</td></tr>
+<tr><td><strong>Unity Discussions: the Almanac thread</strong> (&lt;Unity Discussions thread URL&gt;)</td><td>Questions before you buy, how-to questions, announcements</td></tr>
+<tr><td><strong>Public issue tracker on GitHub</strong> (https://github.com/norvmbegastvdios/Almanac/issues)</td><td>Bug reports and feature requests, so others can see and follow them</td></tr>
+</tbody></table>
+<p><strong>We usually reply within 2 business days</strong> (Monday to Friday, except public holidays). For a problem that stops Almanac compiling or running on a supported setup, we aim to give a fix or a workaround within 3 business days. Each workaround is also posted in the Almanac thread on Unity Discussions, so others can use it while a package update waits for the Asset Store's review (usually about 2 business days).</p>
+<p>Before you write, the guide's FAQ and Known limits pages may already have the answer. The guide is online at <a href="almanac/guide/index.html">norvmbega.com/almanac/guide/</a>; in the Package Manager, select Almanac and click <strong>Documentation</strong> to open it. A copy is also inside the package, as Markdown files. Unity's Project window hides their folder, so open it from your file browser: <code>Library/PackageCache/com.norvmbega.almanac@&lt;version&gt;/Documentation~/</code> in your project's folder. Start with <code>index.md</code>.</p>
+<h2 id="what-to-include-in-a-report">What to include in a report</h2>
+<p>The more of this you send, the faster we can help:</p>
+<ol>
+<li><strong>Versions:</strong> Unity (for example 6000.7.0f1), URP, Almanac (Window › Package Manager), and FishNet if you use it.</li>
+<li><strong>Your setup:</strong> the render path (Forward, Forward+, Deferred), the graphics API (Direct3D 11 or 12, Metal, Vulkan, OpenGL Core), the colour space (Linear or Gamma), the input handling setting, the operating system, and whether Lit Builds By State (on Weather Visuals) is on.</li>
+<li><strong>Where it happens:</strong> in the Editor, in a player build, or both; single player or multiplayer (host or client).</li>
+<li><strong>The steps to reproduce,</strong> starting from a new scene or the demo if you can.</li>
+<li><strong>What you expected, and what happened.</strong></li>
+<li><strong>The Console log:</strong> the full text of any errors or warnings, with the stack trace. In the Editor: <strong>Console › ⋮ › Open Editor Log</strong>. In a player: Windows <code>%USERPROFILE%\AppData\LocalLow\&lt;Company&gt;\&lt;Product&gt;\Player.log</code>, macOS <code>~/Library/Logs/&lt;Company&gt;/&lt;Product&gt;/Player.log</code>, Linux <code>~/.config/unity3d/&lt;Company&gt;/&lt;Product&gt;/Player.log</code>.</li>
+<li><strong>A screenshot or short video,</strong> for anything visual.</li>
+<li><strong>The Inspector of the component involved</strong> (a screenshot), if the problem is with one component.</li>
+</ol>
+<p>Please do not send passwords, licence keys or personal data in a report.</p>
 </main>
 
 <footer><div class="wrap">

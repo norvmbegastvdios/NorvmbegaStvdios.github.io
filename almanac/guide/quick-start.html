@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick start – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: Quick start.">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Quick start</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html">Almanac guide</a><a href="quick-start.html" aria-current="page" style="color:var(--copper)">Quick start</a><a href="setup.html">Setting up a scene</a><a href="lit-shader.html">Making surfaces take the weather</a><a href="reads-api.html">Reading the weather from your game</a><a href="multiplayer.html">Multiplayer (FishNet 4)</a><a href="limits.html">Known limits</a><a href="faq.html">FAQ</a></div>
+<p>This page describes Almanac 1.0.0. It takes about ten minutes, most of it the first shader compile.</p>
+<h2 id="1-check-your-project">1. Check your project</h2>
+<ul>
+<li>Unity 6000.6.6f1 or newer.</li>
+<li>A URP project. The Forward+ renderer is the tested one.</li>
+<li>Desktop build target: Windows, macOS or Linux.</li>
+</ul>
+<h2 id="2-install-almanac">2. Install Almanac</h2>
+<ol>
+<li>Open <strong>Window › Package Manager</strong>.</li>
+<li>Choose <strong>My Assets</strong>, find <strong>Almanac</strong>, and click <strong>Install</strong>.</li>
+</ol>
+<p>Almanac installs as a package, under <strong>Packages › Almanac</strong> in the Project window. Its files are read-only there. That matters for its settings assets (see <a href="setup.html#settings-assets">Setting up a scene</a>).</p>
+<h2 id="3-open-the-demo">3. Open the demo</h2>
+<ol>
+<li>In the Package Manager, select Almanac and open its <strong>Samples</strong> tab.</li>
+<li>Import <strong>Demo Level</strong>. It goes to <code>Assets/Samples/Almanac/1.0.0/Demo Level/</code>. (The other sample, <strong>FishNet Adapter</strong>, is for multiplayer only: see <a href="multiplayer.html#setting-it-up">Multiplayer</a>.)</li>
+<li>Optional, for the demo's own look: in <strong>Project Settings</strong>, set <strong>Graphics › Default Render Pipeline</strong> and every <strong>Quality</strong> level to the sample's <code>Settings/AlmanacDemo_RPAsset</code>. Without it the level uses your project's URP settings and looks a little different.</li>
+<li>Open the <strong>Demo_Level</strong> scene from that folder and press <strong>Play</strong>.</li>
+</ol>
+<p><strong>The first import and the first Play take a while.</strong> Unity compiles Almanac's shaders the first time, which can take several minutes. At the start of Play, a progress bar covers the screen while the weather's shader versions are prepared. In a player, that first launch took about a minute on a recent desktop GPU and up to about 8 minutes on an older Intel Mac. Later runs are much quicker.</p>
+<p><strong>The demo was tuned in Gamma colour space.</strong> In a Linear project it looks paler (see <a href="setup.html#project-settings-that-matter">Colour space</a>).</p>
+<p><strong>Demo controls:</strong></p>
+<table>
+<thead><tr><th>Key</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>W A S D</td><td>Walk</td></tr>
+<tr><td>Shift</td><td>Run</td></tr>
+<tr><td>Space</td><td>Jump</td></tr>
+<tr><td>Right mouse button held, or the arrow keys</td><td>Turn</td></tr>
+<tr><td>M</td><td>The mouse turns the view (Escape frees the pointer)</td></tr>
+<tr><td>F</td><td>Fly camera on and off (Q and E move down and up)</td></tr>
+<tr><td>P</td><td>Pause: the clock, the weather and the falling rain and snow stop; the view and the panel still work</td></tr>
+<tr><td>Esc</td><td>Free the pointer</td></tr>
+</tbody></table>
+<p>The keys are also shown along the bottom of the screen.</p>
+<p>While it plays, the demo sets its own frame cap, vertical sync and render scale; your project's values come back when Play ends.</p>
+<p>Use the panel on the screen to change the weather, the hour and the season, and watch snow and water build up and melt.</p>
+<h2 id="4-change-the-weather-from-a-script">4. Change the weather from a script</h2>
+<p>The weather is driven by the <strong>Offline Weather System</strong> component (in the demo, on the object named "World"). From your own script:</p>
+<pre><code class="language-csharp">using Norvmbega.Almanac.World;
+using UnityEngine;
+
+public class MakeItSnow : MonoBehaviour
+{
+    [SerializeField] private OfflineWeatherSystem _weather;
+
+    private void Start()
+    {
+        // Overcast and rainy: rain, sleet or snow, by the temperature.
+        // Change over 0.5 game hours, then hold it for 6 game hours.
+        var next = new WeatherState(SkyCondition.Overcast, AirCondition.Rainy);
+        _weather.ServerSetWeather(next, 0.5f, 6f);
+    }
+}</code></pre>
+<p>What falls depends on the temperature: with the default settings, rain above about 2 °C, sleet near 1 °C, and snow at 0 °C and below. <a href="reads-api.html">Reading the weather from your game</a> lists every call.</p>
+<h2 id="5-put-the-weather-on-your-own-objects">5. Put the weather on your own objects</h2>
+<p>Snow, wetness and puddles show only on materials whose shader takes the cover. To try it on your own models:</p>
+<ol>
+<li>Select their materials (URP Lit or Simple Lit) in the Project window.</li>
+<li>Choose <strong>Tools › Almanac › Convert Selected Materials to Almanac Lit</strong>.</li>
+</ol>
+<p><strong>Edit › Undo</strong> puts them back. <a href="lit-shader.html">Making surfaces take the weather</a> explains what the converter carries and what it does not.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="setup.html">Setting up a scene</a>: add Almanac to your own scene.</li>
+<li><a href="limits.html">Known limits</a>: what 1.0.0 does not do yet.</li>
+</ul>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

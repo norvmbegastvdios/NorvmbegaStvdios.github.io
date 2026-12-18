@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Known limits – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: Known limits.">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Known limits</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html">Almanac guide</a><a href="quick-start.html">Quick start</a><a href="setup.html">Setting up a scene</a><a href="lit-shader.html">Making surfaces take the weather</a><a href="reads-api.html">Reading the weather from your game</a><a href="multiplayer.html">Multiplayer (FishNet 4)</a><a href="limits.html" aria-current="page" style="color:var(--copper)">Known limits</a><a href="faq.html">FAQ</a></div>
+<p>This page describes Almanac 1.0.0. It lists what this version does not do, so you can decide before you build on it. Where a limit is planned to be closed, it says so; the <a href="../../almanac/roadmap.html">roadmap</a> has the versions and dates.</p>
+<h2 id="the-main-limits">The main limits</h2>
+<ul>
+<li><strong>No storms or sound:</strong> no lightning, no thunder, and no weather sound. They are on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>No Unity Terrain cover:</strong> terrain stays bare in snow and rain. Nor do SpeedTree trees or third-party shaders take the cover. Terrain and Shader Graph support are on the <a href="../../almanac/roadmap.html">roadmap</a>. Meanwhile, use mesh ground with Almanac's lit shader.</li>
+<li><strong>Converted materials lose lightmaps:</strong> Almanac's lit shader does not read lightmaps or Adaptive Probe Volumes. Lightmap support is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>No presets, and the wind's direction cannot be set.</strong> Both are on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>FishNet 4 only.</strong> FishNet 5, Netcode for GameObjects and Mirror are on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>A late joiner's clock settles up to about 3 seconds after joining.</strong> A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>Fog fills building interiors.</strong> Rooms are not kept clear of the weather's fog. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>The first launch on a machine can take minutes.</strong> The warm-up compiles Almanac's lit shader for every weather state, behind its cover: about 7 to 8 minutes on an Intel Mac (Iris Plus, Metal), about 1 minute on a desktop RTX 4070 (Direct3D 12). Later launches take seconds. Turning <strong>Lit Builds By State</strong> off makes it much shorter, at the cost of slower frames. See <a href="setup.html#the-first-launch-on-a-machine">The first launch on a machine</a>.</li>
+<li><strong>Occasional pauses in play on Windows Direct3D 12.</strong> In a Windows Direct3D 12 player, pauses of up to about 1.3 seconds were seen, with nothing in the log. The likely cause, not yet confirmed, is shaders the warm-up does not prepare being used for the first time. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>Multiplayer is tested on one machine and on two machines on a local network (macOS and Linux).</strong> Tests over the internet and with Windows, with a player hosting (as in most games) and with a dedicated server, with published bandwidth figures, are on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>Desktop only, URP 17 only, Forward+ tested.</strong> Forward and Deferred renderers draw Almanac's lit shader in the forward path but are not tested; testing them is on the <a href="../../almanac/roadmap.html">roadmap</a>. No mobile, WebGL, consoles or XR single-pass instancing.</li>
+<li><strong>Tuned in Gamma colour space.</strong> In a Linear project, colours and the darkening of wet ground read somewhat lighter, and the demo looks paler than designed. A retune for Linear projects is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+</ul>
+<h2 id="surfaces">Surfaces</h2>
+<ul>
+<li>Only Almanac's lit shader, materials converted to it, Shader Graphs with its node, and your own shaders that include its HLSL take the cover. See <a href="lit-shader.html">Making surfaces take the weather</a>.</li>
+<li>Transparent materials stay bare.</li>
+<li>Almanac/Lit does not read baked lightmaps, shadowmasks, Adaptive Probe Volumes or realtime GI. It also lacks alpha-to-coverage, per-vertex additional lights and screen-space reflections. The material converter warns about lightmaps.</li>
+<li>What carries over from URP Lit when you convert a material:</li>
+</ul>
+<table>
+<thead><tr><th></th><th>URP Lit features</th></tr></thead>
+<tbody>
+<tr><td><strong>Kept</strong></td><td>Base map, colour, tiling, normal map, metallic, smoothness, occlusion, emission, alpha clip, render face, receive shadows, the specular-highlight and environment-reflection toggles; per-pixel additional lights, Forward+, light cookies, light layers, SSAO, decals, LOD cross-fade, fog, GPU instancing, the SRP Batcher, the Meta pass</td></tr>
+<tr><td><strong>Dropped, with a Console message</strong></td><td>Smoothness from the base map's alpha, the specular workflow, height map, detail maps, clear coat, queue offset</td></tr>
+<tr><td><strong>Not converted</strong></td><td>Transparent materials</td></tr>
+<tr><td><strong>Dropped</strong></td><td>Lightmaps, shadowmask, probe volumes, realtime GI, alpha-to-coverage, per-vertex additional lights, screen-space reflections</td></tr>
+<tr><td><strong>Drawn differently</strong></td><td>Under a Deferred renderer, Almanac/Lit draws in the forward path</td></tr>
+</tbody></table>
+<p>The full list is in <a href="lit-shader.html#what-urp-lit-has-that-this-shader-does-not">Making surfaces take the weather</a>.</p>
+<ul>
+<li><strong>Do not mark plants as Batching Static</strong> if their material uses wind sway, card foliage (with its leaf shrink) or the per-plant season tint (Season group Foliage): these need each object's own position. A batched object is drawn as if it stood at the world's origin, so a batched tree bends about that point instead of its own trunk. Almanac warns once in Play, naming them.</li>
+<li>Shader Graphs do not get the lit shader's per-weather builds, so they cost more to draw.</li>
+</ul>
+<h2 id="shelter">Shelter</h2>
+<ul>
+<li>Shelter comes from colliders. A roof without a collider lets snow and rain through.</li>
+<li>Every collider that is not a trigger, on every layer, counts as a roof or a wall: a level's invisible boundary or a vehicle too. A setting to choose the layers is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li>Shelter works within about 40 m of the camera, and looks for cover up to 40 m above it. A higher cover, such as a cave's or a large hall's roof, is not seen.</li>
+<li>Only the 8 nearest plants shed leaves.</li>
+<li>Blown snow spreads along a wall only when the wall's collider is a Box Collider.</li>
+<li>Seen from a distance, the ground just inside a wide opening (a garage door, a shop front, up to about 1 m in) and a strip under a doorway's lintel can show the wrong amount of snow.</li>
+<li>Fog is not kept out of rooms in 1.0.0: fog fills interiors as it fills the open. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>. (A player that shows no fog at all is a project setting: see <a href="setup.html#project-settings-that-matter">Fog</a>.)</li>
+</ul>
+<h2 id="weather">Weather</h2>
+<ul>
+<li>The wind blows from one fixed direction in 1.0.0. The snow's drift ridges lie along it.</li>
+<li>One tidal sea per scene.</li>
+<li>Hail is not a weather type.</li>
+</ul>
+<h2 id="game-reads">Game reads</h2>
+<ul>
+<li>Snow depth is one value for the whole world, under roofs too. You supply each place's outdoor share. The other traps are in the box at the top of <a href="reads-api.html">Reading the weather from your game</a>.</li>
+</ul>
+<h2 id="multiplayer">Multiplayer</h2>
+<ul>
+<li>FishNet 4.x only, not included.</li>
+<li>The adapter ships as a sample. Updating Almanac does not update it: import the FishNet Adapter sample again after each update.</li>
+<li>Settings are not sent: every machine must have the same settings, the same scene values and the same colliders (see <a href="multiplayer.html#keep-these-the-same-on-every-machine">Multiplayer</a>).</li>
+<li>A late joiner's clock settles up to about 3 seconds after joining.</li>
+<li>On a player's first launch, the shader warm-up can outlast FishNet's 60-second client timeout, and a client that connects meanwhile can be dropped. Raise the timeout or connect after the warm-up (see <a href="multiplayer.html#first-launch-on-a-client">First launch on a client</a>). A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li>Tested on one machine and on two machines on a local network (macOS and Linux); not yet over the internet or with Windows.</li>
+</ul>
+<h2 id="performance">Performance</h2>
+<ul>
+<li>The snowy and wet states cost more to draw than the dry one, up to about three times as much on an integrated GPU in the heaviest state (snow on wet ground). The per-weather builds keep the dry state cheap.</li>
+<li>The first import compiles Almanac's shaders, which can take several minutes.</li>
+<li>Player builds compile both of URP's sun-shadow versions of Almanac/Lit by default. To leave out the one-cascade half, see <a href="setup.html#shorter-player-builds">Shorter player builds</a>.</li>
+<li>The first launch of a game on a machine compiles the lit shader for every weather state. Measured with the Demo Level: on an Intel MacBook Pro (Intel Iris Plus Graphics, Metal), about 7 to 8 minutes at the first launch and 3 seconds at the second, then about 150 frames per second; on a desktop RTX 4070 with Direct3D 12, about 1 minute at the first launch. The snow-on-wet and slush-on-wet states take longest.</li>
+</ul>
+<h2 id="messages-in-the-console">Messages in the Console</h2>
+<ul>
+<li>Player builds for Linux with OpenGL Core or Vulkan show a few harmless shader warnings ("use of potentially uninitialized variable", and on OpenGL Core "loop only executes for 0 iteration(s)"). The shaders compile and draw correctly.</li>
+<li><strong>Set-up warnings</strong> name what to fix: a skybox without Almanac's sky, a Sun or Moon light that isn't Directional, a second clock, weather or Weather Visuals taking over, a second Ground Relief, or no camera found to follow. Each is logged once.</li>
+<li>Players built with the demo's URP settings log that URP stripped the <code>CameraMotionBlur</code> and <code>PaniniProjection</code> shaders. The demo uses neither effect, so nothing is lost. If your game uses Motion Blur or Panini Projection, check that those effects still draw in your player.</li>
+<li><code>[Almanac] "Lit builds by state" stays off: this player was built without …</code>: every scene in the build had Lit Builds By State off, so the player has only the one larger build. Turn it on in a scene of the build if you want the per-state builds.</li>
+<li><code>[Almanac] "Lit builds by state" was turned on in play after a warm-up …</code>: a script turned it on after a warm-up that drew only the one larger build. The other builds compile when first drawn, which can stall the game.</li>
+<li><code>[Almanac] Fog: …</code> (during a build): no scene in the build is saved with Exponential Squared fog on, so the player will show no fog. See <a href="setup.html#project-settings-that-matter">Fog</a>.</li>
+</ul>
+<h2 id="what-almanac-changes-in-your-project">What Almanac changes in your project</h2>
+<table>
+<thead><tr><th>What</th><th>When</th><th>Put back</th><th>To opt out</th></tr></thead>
+<tbody>
+<tr><td>The skybox and the sun source</td><td>When you set them up</td><td>By you</td><td>Use your own sky</td></tr>
+<tr><td>Fog (on, Exponential Squared, density, colour), in RenderSettings</td><td>In the editor and in Play mode, while Weather Visuals is in the scene (Sun Moon Rig also sets the colour)</td><td>When the components are switched off or removed, and around a scene save</td><td>Weather Visuals › Drive Fog, or Sun Moon Rig › Drive Fog Colour, off; for players, see <a href="setup.html#project-settings-that-matter">Fog</a></td></tr>
+<tr><td>Ambient light (set to Trilight, colours by the time of day), in RenderSettings</td><td>In the editor and in Play mode, while Sun Moon Rig is in the scene</td><td>When the component is switched off or removed, and around a scene save</td><td>Sun Moon Rig › Drive Ambient, off</td></tr>
+<tr><td>Your URP asset's shadow settings</td><td>In Play mode</td><td>When Play ends</td><td>Sun Moon Rig › Shadow Budget › Mode › Off</td></tr>
+<tr><td>Your player cameras' per-layer cull distances (shorter ones of your own are kept)</td><td>In Play mode, in thick weather</td><td>When the weather clears</td><td>Weather Visuals › Cut View In Thick Weather, off</td></tr>
+<tr><td>Your project's layers</td><td>Only when you choose Tools › Almanac › Create 'Ground' Layer, after a confirm</td><td>No</td><td>Do not use the menu</td></tr>
+<tr><td>Your URP asset's shadow cascade count: 1 is raised to 2</td><td>In players built with <strong>Build Almanac/Lit for two or more cascades only</strong> on (off by default)</td><td>No</td><td>Leave the setting off</td></tr>
+<tr><td>Materials' shader</td><td>Only when you run the converter</td><td>Edit › Undo, or set the shader back</td><td>Do not convert</td></tr>
+</tbody></table>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>

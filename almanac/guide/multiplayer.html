@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiplayer (FishNet 4) – Norvmbega Stvdios</title>
+<meta name="description" content="Almanac 1.0.0 guide: Multiplayer (FishNet 4).">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="top">
+  <header><div class="wrap">
+    <a href="../../index.html"><img src="../../stvdiobanner.svg" alt="Norvmbega Stvdios"></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../almanac/index.html">Almanac</a>
+      <a href="../../docs.html" aria-current="page">Docs</a>
+      <a href="../../changelog.html">Changelog</a>
+      <a href="../../support.html">Support</a>
+    </nav>
+  </div></header>
+  <div class="wrap page-title">
+    <h1>Multiplayer (FishNet 4)</h1>
+  </div>
+</div>
+
+<main class="wrap prose">
+<div class="toc"><strong>Almanac guide</strong><a href="index.html">Almanac guide</a><a href="quick-start.html">Quick start</a><a href="setup.html">Setting up a scene</a><a href="lit-shader.html">Making surfaces take the weather</a><a href="reads-api.html">Reading the weather from your game</a><a href="multiplayer.html" aria-current="page" style="color:var(--copper)">Multiplayer (FishNet 4)</a><a href="limits.html">Known limits</a><a href="faq.html">FAQ</a></div>
+<p>This page describes Almanac 1.0.0.</p>
+<p><strong>Requires FishNet 4.x, which is not included.</strong> Almanac 1.0.0 supports FishNet 4 only. FishNet 5 and other netcodes (Netcode for GameObjects, Mirror) are on the <a href="../../almanac/roadmap.html">roadmap</a>.</p>
+<p>Single-player games need nothing from this page: the offline clock and weather run with no networking at all.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The host runs the clock and the weather and sends a little state. Every machine then works out the rest from its own copy of the scene, so every player sees the same weather and the same snow, puddles and ice, and your game reads the same values on every machine.</p>
+<p><strong>Sent by the host:</strong></p>
+<ul>
+<li>the clock: the day, the hour and the clock's pace;</li>
+<li>the weather: the change in progress, its target, and when the next change is due;</li>
+<li>the season's year start;</li>
+<li>what lies on the world: the snow's and slush's depth, the wetness, the puddles' level, the ice.</li>
+</ul>
+<p><strong>Worked out on each machine:</strong></p>
+<ul>
+<li>the temperature, the season, the sun's and moon's paths, the clouds' drift and the night sky, from the clock and the settings;</li>
+<li>the cover at each place (shelter under roofs and crowns), from the scene's colliders;</li>
+<li>everything you see: the falls, the snow's shape, the drips, the piles.</li>
+</ul>
+<p>The snow and water a player sees, and your game's reads of them, need no extra traffic and no extra save data.</p>
+<h2 id="setting-it-up">Setting it up</h2>
+<ol>
+<li>Install FishNet 4.x (not included). It defines <code>FISHNET</code> and <code>FISHNET_V4</code>, which Almanac's adapter needs to compile.</li>
+<li>Import the adapter: in <strong>Window › Package Manager</strong>, select Almanac, open <strong>Samples</strong>, and import <strong>FishNet Adapter</strong>. It goes to <code>Assets/Samples/Almanac/1.0.0/FishNet Adapter/</code>.</li>
+<li>On your World object, use FishNet's <strong>NetworkObject</strong> with Almanac's <strong>World Clock (FishNet)</strong> and <strong>Weather System (FishNet)</strong> (under <strong>Add Component › Almanac › Core</strong>) in place of the offline pair. Give them the same settings assets the offline pair would use, and link the Weather System to the World Clock.</li>
+<li>The rest of the rig (Weather Visuals, Sun Moon Rig, Sky Reflection, Warm-up) is the same as in single player.</li>
+</ol>
+<p>1.0.0 has no multiplayer sample scene: the steps above are the whole setup. Almanac's adapter compiles only when FishNet 4 is installed.</p>
+<p><strong>Updating the adapter.</strong> The adapter is a sample, so it lives in your project's Assets folder, not in the package. Updating Almanac does not update it. After an Almanac update, import the <strong>FishNet Adapter</strong> sample again. This replaces your copy, so keep any changes you made to it somewhere else first. If an older copy is still in your project afterwards, delete it, or the two copies clash.</p>
+<p><strong>With another FishNet version,</strong> Almanac's adapter does not compile. Its components show as missing scripts. They also show as missing in a scene that uses them if the FishNet Adapter sample is not imported. Almanac says why with a warning that names FishNet 4 as the requirement: in the Console when Play starts, before every build, and when a development build starts. It never stops a build. Single-player use is unaffected.</p>
+<h3 id="first-launch-on-a-client">First launch on a client</h3>
+<p>The first time a player runs your game on a machine, Almanac's shader warm-up blocks the game while it runs. On older graphics hardware it can take from about a minute to several minutes (about 7 to 8 minutes for the demo level on an Intel Mac), well past FishNet's 60 seconds. While it runs, the client sends nothing. FishNet's <strong>ServerManager</strong> disconnects a client that sends nothing for 60 seconds by default (<strong>Remote Client Timeout Duration</strong>), so a client that connects during that first warm-up can be dropped.</p>
+<p>Do one of these:</p>
+<ul>
+<li><strong>Raise the timeout</strong> on the host: set the ServerManager's <strong>Remote Client Timeout Duration</strong> to, for example, 180 seconds, or call <code>SetRemoteClientTimeout</code> from code.</li>
+<li><strong>Connect after the warm-up:</strong> start the client's connection once the <strong>Warm-up</strong> component has finished, from its <code>IsDone</code> property or its <code>Done</code> event:</li>
+</ul>
+<pre><code class="language-csharp">// using Norvmbega.Almanac.World;
+if (warmUp.IsDone) Connect();
+else warmUp.Done += Connect;</code></pre>
+<p>Later launches use the system's shader cache, take seconds, and are not affected. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</p>
+<h2 id="keep-these-the-same-on-every-machine">Keep these the same on every machine</h2>
+<p>Each machine works out the cover and the sky by itself, so every machine must start from the same inputs:</p>
+<ul>
+<li><strong>the same build</strong> of your game;</li>
+<li><strong>the same settings assets:</strong> Day Night Settings, Weather Settings, its Season Cycle, and Time Of Day Lighting;</li>
+<li><strong>the same Weather Visuals and Water Body values</strong> in the scene;</li>
+<li><strong>the same colliders</strong> over the ground: roofs, walls, tree crowns. A prop with a collider that exists on only some machines (a client-only object) changes the cover there.</li>
+</ul>
+<p>Almanac does not send settings. <strong>A game that changes a setting while running must make the same change on every machine itself.</strong> The demo's weather panel is a local tuning tool, not meant for online play.</p>
+<p>With the shipped settings, the same build and the same scene, every machine agrees.</p>
+<h3 id="the-settings-your-games-reads-depend-on">The settings your game's reads depend on</h3>
+<p>These are the settings most likely to be changed by a game and that change what the reads return. They must match on every machine.</p>
+<p><strong>On Weather Visuals, its snow's look (<code>SnowLookFigures</code>):</strong></p>
+<table>
+<thead><tr><th>Setting</th><th>What it sets</th></tr></thead>
+<tbody>
+<tr><td><code>RainSlantDegrees</code></td><td>How far the rain slants under eaves, so how far in the ground stays dry</td></tr>
+<tr><td><code>GroundRainReach</code></td><td>How far the rain reaches the ground under a cover's edge</td></tr>
+<tr><td><code>RoofKeepsWaterOut</code>, <code>LeavesKeepWaterOut</code>, <code>LeavesWaterShelter</code></td><td>Whether roofs and leaves keep water off what is under them, and how much</td></tr>
+<tr><td><code>WaterOwnEdge</code>, <code>WaterEdgeShare</code>, <code>WaterNoneFrom</code></td><td>How the water eases in at a cover's edge</td></tr>
+<tr><td><code>RoofEdgeShare</code>, <code>RoofNoneFrom</code>, <code>FoliageEdgeShare</code>, <code>FoliageNoneFrom</code>, <code>BareCrownPass</code></td><td>How the cover's edge eases under roofs and crowns, in leaf and bare</td></tr>
+<tr><td><code>WallsKeepOut</code>, <code>WallRayHeight</code></td><td>Whether walls keep weather out at their foot</td></tr>
+</tbody></table>
+<p><strong>On Weather Visuals, the icicles (<code>IcicleFigures</code>):</strong> <code>GustWeight</code>, <code>WindLoadFrom</code>, <code>WindLoadFull</code> and <code>ThawWeakens</code>, which decide which icicles the wind breaks.</p>
+<p><strong>On Weather Settings:</strong> the ground's figures (<code>WaterReadsFollowCover</code>, <code>RampSoftness</code>), the clouds' timing and drift, the moon and the night sky, and <code>GustWeight</code>.</p>
+<p><strong>On the Season Cycle:</strong> <code>Drift</code>, <code>Wander</code>, <code>YearCurve</code>, <code>Latitude</code> and <code>EquationOfTime</code>, which set the temperature through the year and the sun's path.</p>
+<h2 id="late-joiners-and-saves">Late joiners and saves</h2>
+<ul>
+<li><strong>A late joiner</strong> receives the clock, the weather and what lies, and sees the same snow and water as everyone else.</li>
+<li><strong>Known limit:</strong> a late joiner's clock can take up to about 3 seconds to settle after joining. Until then its sky and temperature may run slightly behind the host's. A fix is on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li><strong>Saves</strong> are the host's: call <code>SaveState()</code> and <code>ServerLoadState()</code> on the host's Weather System (see <a href="reads-api.html#saving-and-loading">Reading the weather from your game</a>). Clients follow the loaded state.</li>
+<li><strong>Pausing:</strong> the offline pause (<code>OfflineWorldClock.Paused</code>) is for single player. In multiplayer the host's clock keeps running; to pause a networked game, pause your game, not Almanac's time.</li>
+<li><strong>Holding the weather:</strong> <code>AutoChange</code> is on the FishNet Weather System too. Set it on the host; clients follow.</li>
+</ul>
+<h2 id="tested">Tested</h2>
+<ul>
+<li>One machine running host and client, and two machines on a local network (macOS and Linux: a macOS client with a Linux host).</li>
+<li>Not yet tested over the internet, or with Windows on either side. Those tests, with a player hosting (as in most games) and with a dedicated server, and published bandwidth figures, are on the <a href="../../almanac/roadmap.html">roadmap</a>.</li>
+<li>A headless host runs the full scene. Dedicated-server use beyond that is not yet documented.</li>
+</ul>
+<h2 id="other-netcodes">Other netcodes</h2>
+<p>FishNet 4 is the only netcode with an adapter in 1.0.0. To use another, write your own clock and weather components: see <a href="reads-api.html#writing-your-own-clock-or-weather-source">Writing your own clock or weather source</a>. The FishNet Adapter sample's <code>WorldClock</code> and <code>WeatherSystem</code> show how the host sends the clock, the weather and the build-up. Your weather component should call <code>WeatherWorld.PrepareLocalEffects</code> and <code>WeatherWorld.UpdateLocalEffects</code>, as that page says.</p>
+<h2 id="limits">Limits</h2>
+<p>See <a href="limits.html#multiplayer">Known limits</a>.</p>
+</main>
+
+<footer><div class="wrap">
+  &copy; 2026 Norvmbega Stvdios
+  <a href="../../docs.html">Docs</a><a href="../../changelog.html">Changelog</a><a href="../../support.html">Support</a><a href="../../privacy.html">Privacy</a>
+</div></footer>
+</body>
+</html>
